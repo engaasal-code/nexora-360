@@ -15,7 +15,11 @@ const LOGO_MARK = 'assets/logo.png';
 const SUPABASE_URL = '';        // مثال: 'https://abcdefgh.supabase.co'
 const SUPABASE_ANON_KEY = '';   // مثال: 'sb_publishable_...'
 
-// كلمة مرور لوحة الإدارة في النسخة التجريبية بس (النسخة الحقيقية بتستخدم حسابات Supabase)
-const DEMO_ADMIN_PASS = 'nexora360';
+// إيميل صاحب الموقع: هو بس اللي بيوصله رابط استعادة كلمة المرور، وهو بس اللي يضيف أو يشيل مديرين
+const OWNER_EMAIL = 'eng.a.asal@gmail.com';
+
+// النسخة التجريبية بس: بصمة (SHA-256) لكلمة المرور المؤقتة – مش كلمة المرور نفسها.
+// أول دخول بيطلب منك تغيّرها. النسخة الحقيقية بتستخدم حسابات Supabase.
+const DEMO_PASS_HASH = 'cc3e0ce565ac864301d5c764cd0a5215c1772674c05f9cd1dc60aa29d3c41a01';
 
 const IS_LIVE = !!(SUPABASE_URL && SUPABASE_ANON_KEY && typeof supabase !== 'undefined');

@@ -8,7 +8,7 @@
    - لو عدّلت القيم الافتراضية هنا وانت في النسخة التجريبية:
      افتح لوحة الإدارة ← الإعدادات ← "إعادة البيانات التجريبية".
    ===================================================================== */
-const STORE_KEY = 'nexora_demo_v1';
+const STORE_KEY = 'nexora_demo_v2';
 let LANG = 'ar';
 const L = (ar, en) => (LANG === 'ar' ? ar : en);
 const T2 = (ar, en) => ({ ar, en });
@@ -23,28 +23,30 @@ const pad = n => String(n).padStart(2, '0');
 const ymd = d => { d = new Date(d); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 const fmtDate = iso => new Date(iso).toLocaleDateString(LANG === 'ar' ? 'ar-SA-u-nu-latn-ca-gregory' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const fmtDT = iso => fmtDate(iso) + ' · ' + new Date(iso).toLocaleTimeString(LANG === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit' });
+// صور Unsplash (مجانية للاستخدام التجاري) – أي صورة تقدر تبدّلها من لوحة الإدارة برفع صورة أو لصق رابط
+const U = (id, w = 1200) => `https://images.unsplash.com/photo-${id}?w=${w}&q=75&auto=format&fit=crop`;
 const safeUrl = u => { u = String(u || '').trim(); return /^(https?:\/\/|mailto:|tel:|#|assets\/|data:image\/(png|jpe?g|webp|gif);)/i.test(u) ? u : ''; };
 
 /* ---------------- الوحدات الست (NEXORA HUB) ---------------- */
 const SERVICE_ICONS = ['megaphone', 'target', 'pen', 'search', 'briefcase', 'cap', 'chart', 'globe', 'spark', 'users'];
 function seedServices() {
   return [
-    { id: 'media', ic: 'megaphone', name: 'NEXORA Media', on: true, t: T2('الإعلانات والحملات', 'Advertising & Campaigns'),
+    { id: 'media', img: U('1611926653458-09294b3142bf', 900), ic: 'megaphone', name: 'NEXORA Media', on: true, t: T2('الإعلانات والحملات', 'Advertising & Campaigns'),
       d: T2('حملات مدفوعة مبنية على البيانات على كل المنصات، من التخطيط والشراء الإعلاني حتى التحسين اليومي والتقارير.', 'Data-driven paid campaigns across every platform – from planning and media buying to daily optimisation and reporting.'),
       items: [T2('ميديا باينج: ميتا، تيك توك، سناب، جوجل، X', 'Media buying: Meta, TikTok, Snap, Google, X'), T2('حملات إطلاق ومواسم (رمضان، اليوم الوطني، الجمعة البيضاء)', 'Launch & seasonal campaigns (Ramadan, National Day, White Friday)'), T2('اختبارات A/B وتحسين تكلفة الاكتساب', 'A/B testing & CAC optimisation'), T2('تقارير أداء أسبوعية', 'Weekly performance reports')] },
-    { id: 'marketing', ic: 'target', name: 'NEXORA Marketing', on: true, t: T2('الاستراتيجية التسويقية', 'Marketing Strategy'),
+    { id: 'marketing', img: U('1533750349088-cd871a92f312', 900), ic: 'target', name: 'NEXORA Marketing', on: true, t: T2('الاستراتيجية التسويقية', 'Marketing Strategy'),
       d: T2('خطط تسويق متكاملة تربط أهداف عملك بالقنوات والميزانية ومؤشرات الأداء.', 'Integrated marketing plans that tie your business goals to channels, budget and KPIs.'),
       items: [T2('خطة تسويق سنوية وربع سنوية', 'Annual & quarterly marketing plans'), T2('استراتيجية القنوات وتوزيع الميزانية', 'Channel strategy & budget allocation'), T2('استراتيجيات النمو والاحتفاظ بالعملاء', 'Growth & retention strategy'), T2('خطط دخول السوق السعودي والخليجي', 'Saudi & Gulf go-to-market plans')] },
-    { id: 'creative', ic: 'pen', name: 'NEXORA Creative', on: true, t: T2('الهوية والمحتوى', 'Branding & Content'),
+    { id: 'creative', img: U('1512428559087-560fa5ceab42', 900), ic: 'pen', name: 'NEXORA Creative', on: true, t: T2('الهوية والمحتوى', 'Branding & Content'),
       d: T2('هوية بصرية ورسائل ومحتوى يحكي قصة علامتك بلغة جمهورك.', 'Visual identity, messaging and content that tell your brand story in your audience’s language.'),
       items: [T2('تصميم الهوية البصرية ودليل العلامة', 'Visual identity & brand guidelines'), T2('كتابة المحتوى بالعربي والإنجليزي', 'Arabic & English copywriting'), T2('تصميم ومونتاج السوشيال ميديا والريلز', 'Social media design & reels'), T2('تصوير المنتجات والإعلانات', 'Product & ad production')] },
-    { id: 'research', ic: 'search', name: 'NEXORA Research', on: true, t: T2('أبحاث السوق والرؤى', 'Market Research & Insights'),
+    { id: 'research', img: U('1504868584819-f8e8b4b6d7e3', 900), ic: 'search', name: 'NEXORA Research', on: true, t: T2('أبحاث السوق والرؤى', 'Market Research & Insights'),
       d: T2('أبحاث كمية ونوعية تكشف حجم السوق وسلوك المستهلك ومواقع المنافسين قبل ما تصرف ريال.', 'Quantitative and qualitative research that reveals market size, consumer behaviour and competitor positions before you spend a riyal.'),
       items: [T2('دراسات حجم السوق والجدوى التسويقية', 'Market sizing & marketing feasibility'), T2('تحليل المنافسين وتحليل SWOT', 'Competitor & SWOT analysis'), T2('استبيانات ومجموعات تركيز', 'Surveys & focus groups'), T2('رصد السوشيال ميديا وتحليل المشاعر بالذكاء الاصطناعي', 'AI social listening & sentiment analysis')] },
-    { id: 'consulting', ic: 'briefcase', name: 'NEXORA Consulting', on: true, t: T2('نمو الأعمال', 'Business Growth'),
+    { id: 'consulting', img: U('1600880292203-757bb62b4baf', 900), ic: 'briefcase', name: 'NEXORA Consulting', on: true, t: T2('نمو الأعمال', 'Business Growth'),
       d: T2('استشارات تساعد الإدارة تاخد قرارات تسعير وتموضع وتوسع مبنية على أرقام.', 'Advisory that helps leadership make pricing, positioning and expansion decisions backed by numbers.'),
       items: [T2('استراتيجية التسعير', 'Pricing strategy'), T2('تموضع العلامة والعرض القيمي', 'Brand positioning & value proposition'), T2('بناء فرق التسويق وأنظمة العمل', 'Building marketing teams & workflows'), T2('لوحات مؤشرات الأداء والتوقعات', 'KPI dashboards & forecasting')] },
-    { id: 'academy', ic: 'cap', name: 'NEXORA Academy', on: true, t: T2('الدورات والتدريب', 'Courses & Training'),
+    { id: 'academy', img: U('1522202176988-66273c2fd55f', 900), ic: 'cap', name: 'NEXORA Academy', on: true, t: T2('الدورات والتدريب', 'Courses & Training'),
       d: T2('دورات وورش عملية للأفراد والشركات في التسويق والأبحاث والذكاء الاصطناعي.', 'Practical courses and workshops for individuals and companies in marketing, research and AI.'),
       items: [T2('دورات أونلاين مسجلة', 'Recorded online courses'), T2('ورش حضورية ومباشرة', 'Live & in-person workshops'), T2('برامج تدريب مخصصة للشركات', 'Custom corporate training'), T2('أدلة وكتب PDF', 'PDF guides & books')] },
   ];
@@ -75,8 +77,9 @@ const COURSE_TYPES = [['course', 'دورة', 'Course'], ['workshop', 'ورشة',
 const typeName = t => { const x = COURSE_TYPES.find(c => c[0] === t); return x ? L(x[1], x[2]) : t; };
 function seedCourses() {
   const now = Date.now(), day = 864e5;
+  const CI = { 1: '1460925895917-afdab827c52f', 2: '1620712943543-bcc4688e7485', 3: '1543286386-713bdd548da4', 4: '1556155092-490a1ba16284', 5: '1590650153855-d9e808231d41', 6: '1586717791821-3f44a563fa4c', 7: '1579532537598-459ecdaf39cc', 8: '1551288049-bebda4e38f71', 9: '1454165804606-c3d57bc86b40' };
   const C = (i, type, ic, ar, en, dAr, dEn, lvAr, lvEn, durAr, durEn, learn, hue) => ({
-    id: 'c' + i, type, ic, on: true, rank: i, created: new Date(now - (20 - i * 2) * day).toISOString(), hue, img: '', price: '', link: '',
+    id: 'c' + i, type, ic, on: true, amount: '', rank: i, created: new Date(now - (20 - i * 2) * day).toISOString(), hue, img: CI[i] ? U(CI[i], 900) : '', price: '', link: '',
     t: T2(ar, en), d: T2(dAr, dEn), level: T2(lvAr, lvEn), dur: T2(durAr, durEn), learn: learn.map(x => T2(x[0], x[1])) });
   return [
     C(1, 'course', 'search', 'دليل أبحاث السوق العملي', 'Practical Market Research Guide', 'من صياغة سؤال البحث لحد تقرير جاهز للإدارة: استبيانات، مقابلات، وتحليل بيانات.', 'From the research question to a board-ready report: surveys, interviews and data analysis.', 'مبتدئ – متوسط', 'Beginner – Intermediate', '8 ساعات', '8 hours', [['تصميم استبيان يطلع بيانات نظيفة', 'Design a survey that yields clean data'], ['حساب حجم السوق TAM / SAM / SOM', 'Estimate TAM / SAM / SOM'], ['كتابة تقرير رؤى مقنع', 'Write a persuasive insights report']], 195),
@@ -108,17 +111,59 @@ function seed() {
       email: 'eng.a.asal@gmail.com', whatsapp: '9665XXXXXXXX', phone: '',
       address: T2('المملكة العربية السعودية', 'Saudi Arabia'), hours: T2('الأحد – الخميس، 9 ص – 6 م', 'Sun – Thu, 9am – 6pm'),
       social: { instagram: '', x: '', linkedin: '', tiktok: '', youtube: '', snapchat: '' },
-      monthGoal: 30, academyOn: true,
+      monthGoal: 30, revenueGoal: 0, academyOn: true, ringSec: 1,
+      currency: { code: 'SAR', ar: 'ر.س', en: 'SAR' },
     },
     home: homeDefaults(),
     services: seedServices(),
     steps: seedSteps(),
     courses: seedCourses(),
     pages: seedPages(),
+    clients: [],
+    admins: [],
+    payMethods: seedPayMethods(),
+    orders: seedOrders(),
+    log: [],
     leads: seedLeads(),
     visits: {},
   };
 }
+/* ---------------- طرق الدفع (للدورات) ---------------- */
+function seedPayMethods() {
+  return [
+    { id: 'bank', on: true, t: T2('تحويل بنكي', 'Bank transfer'), details: T2('اسم البنك:\nاسم الحساب: NEXORA 360\nرقم الآيبان (IBAN):', 'Bank:\nAccount name: NEXORA 360\nIBAN:'), link: '' },
+    { id: 'stcpay', on: false, t: T2('STC Pay', 'STC Pay'), details: T2('رقم المحفظة:', 'Wallet number:'), link: '' },
+    { id: 'link', on: false, t: T2('رابط دفع إلكتروني (مدى / فيزا / Apple Pay)', 'Online payment link (Mada / Visa / Apple Pay)'), details: T2('هتتحوّل لصفحة الدفع الآمنة.', 'You will be taken to the secure payment page.'), link: '' },
+  ];
+}
+// طلبات الاشتراك في الدورات: pending = مستني الدفع | paid = تم الدفع | cancelled = ملغي | refunded = مسترد
+function seedOrders() {
+  if (typeof IS_LIVE !== 'undefined' && IS_LIVE) return [];
+  const d = 864e5;
+  return [
+    { id: uid('or'), at: new Date(Date.now() - 2 * d).toISOString(), courseId: 'c3', course: 'خطة تسويقية متكاملة في 11 خطوة', amount: 899, name: 'طلب تجريبي', email: 'demo3@example.com', phone: '0500000001', method: 'bank', status: 'paid', note: '' },
+    { id: uid('or'), at: new Date(Date.now() - 5 * 36e5).toISOString(), courseId: 'c4', course: 'الميديا باينج: ميتا وتيك توك وسناب', amount: 749, name: 'Demo order', email: 'demo4@example.com', phone: '0500000002', method: 'bank', status: 'pending', note: '' },
+  ];
+}
+const curLabel = () => { const c = D.settings.currency || {}; return L(c.ar || 'ر.س', c.en || 'SAR'); };
+const money = v => (+v || 0).toLocaleString(LANG === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US', { maximumFractionDigits: 2 }) + ' ' + curLabel();
+const priceOf = c => (+c.amount > 0 ? money(c.amount) : (c.price || ''));
+
+/* ---------------- الأدوار والصلاحيات ----------------
+   الصلاحيات دي متطبقة في الواجهة وكمان في قاعدة البيانات (supabase/schema.sql) */
+const ROLES = [
+  { id: 'owner', ar: 'المالك', en: 'Owner', d: T2('كل حاجة + إضافة وحذف المديرين', 'Everything + add/remove admins') },
+  { id: 'manager', ar: 'مدير', en: 'Manager', d: T2('كل حاجة ما عدا حسابات الإدارة', 'Everything except admin accounts') },
+  { id: 'sales', ar: 'مبيعات', en: 'Sales', d: T2('طلبات التواصل وطلبات الدورات', 'Leads and course orders') },
+  { id: 'editor', ar: 'محرر محتوى', en: 'Content editor', d: T2('محتوى الموقع والدورات والصفحات', 'Site content, courses and pages') },
+];
+const roleName = id => { const r = ROLES.find(x => x.id === id); return r ? L(r.ar, r.en) : id; };
+const PERMS = {
+  overview: ['owner', 'manager', 'sales', 'editor'], leads: ['owner', 'manager', 'sales'], orders: ['owner', 'manager', 'sales'], finance: ['owner', 'manager'],
+  clients: ['owner', 'manager', 'editor'], content: ['owner', 'manager', 'editor'], settings: ['owner', 'manager'], staff: ['owner'], log: ['owner', 'manager'], security: ['owner', 'manager', 'sales', 'editor'],
+};
+const PERM_NAMES = { overview: ['نظرة عامة', 'Overview'], leads: ['طلبات التواصل', 'Leads'], orders: ['طلبات الدورات والمدفوعات', 'Course orders & payments'], finance: ['المالية', 'Finance'], clients: ['العملاء', 'Clients'], content: ['المحتوى (الدورات، الخدمات، الواجهة، الصفحات)', 'Content (courses, services, homepage, pages)'], settings: ['الإعدادات والدفع والتواصل', 'Settings, payments & contact'], staff: ['حسابات الإدارة', 'Admin accounts'], log: ['سجل النشاط', 'Activity log'], security: ['أمان حسابي', 'My security'] };
+
 function seedLeads() {
   if (typeof IS_LIVE !== 'undefined' && IS_LIVE) return [];
   const h = 36e5;
@@ -139,13 +184,17 @@ function resetDemo() { D = seed(); save(); }
 function mergeDefaults(x) {
   const s = seed();
   x = x || {};
-  ['services', 'steps', 'courses', 'pages', 'leads'].forEach(k => { if (!Array.isArray(x[k])) x[k] = s[k]; });
+  ['services', 'steps', 'courses', 'pages', 'leads', 'clients', 'admins', 'payMethods', 'orders', 'log'].forEach(k => { if (!Array.isArray(x[k])) x[k] = s[k]; });
   x.settings = Object.assign({}, s.settings, x.settings || {});
   x.settings.social = Object.assign({}, s.settings.social, (x.settings || {}).social || {});
   x.home = homeMerge(x.home);
   x.visits = x.visits || {};
   return x;
 }
+/* ---------------- العملاء ----------------
+   كل عميل: الاسم، اللوجو (صورة)، القطاع، وصف قصير للمشروع، رابط اختياري
+   بيتضافوا من لوحة الإدارة ← العملاء. القسم بيظهر في الموقع لما يبقى فيه عميل واحد على الأقل */
+const clientsOn = () => (D.clients || []).filter(c => c.on !== false);
 const svcById = id => D.services.find(s => s.id === id);
 const pageBy = slug => D.pages.find(p => p.slug === slug);
 const waNum = () => { let d = String(D.settings.whatsapp || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); else if (d.startsWith('05')) d = '966' + d.slice(1); return d; };

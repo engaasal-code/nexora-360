@@ -5,7 +5,7 @@
    ===================================================================== */
 const HOME_SECTIONS = [
   ['hero', 'البانر الرئيسي', 'Hero'], ['hub', 'الوحدات الست (الخدمات)', 'The six units (services)'], ['method', 'منهجية ⁦360°⁩', '⁦360°⁩ method'],
-  ['why', 'ليه NEXORA 360', 'Why NEXORA 360'], ['academy', 'الأكاديمية (الدورات)', 'Academy (courses)'], ['markets', 'القطاعات اللي بنخدمها', 'Sectors we serve'],
+  ['why', 'ليه NEXORA 360', 'Why NEXORA 360'], ['clients', 'عملاؤنا', 'Our clients'], ['academy', 'الأكاديمية (الدورات)', 'Academy (courses)'], ['markets', 'القطاعات اللي بنخدمها', 'Sectors we serve'],
   ['faq', 'الأسئلة الشائعة', 'FAQ'], ['cta', 'دعوة للتواصل', 'Call to action'], ['contact', 'نموذج التواصل', 'Contact form'],
 ];
 function homeDefaults() {
@@ -17,22 +17,34 @@ function homeDefaults() {
       text: T2('من أبحاث السوق للاستراتيجية والإبداع والحملات والتدريب – رؤية ⁦360°⁩ كاملة لعلامتك في السعودية والخليج.', 'From market research to strategy, creative, campaigns and training – a full ⁦360°⁩ view of your brand in Saudi Arabia and the Gulf.'),
       btn: T2('ابدأ مشروعك', 'Start your project'), btn2: T2('استكشف الخدمات', 'Explore services'),
       pills: [T2('استراتيجية', 'Strategy'), T2('إبداع', 'Creativity'), T2('نمو', 'Growth')],
+      visual: 'photos', // photos = صور متغيّرة | globe = الكرة المتحركة
+      slides: [{ img: U('1451187580459-43490279c0fa', 1400) }, { img: U('1552664730-d307ca884978', 1400) }, { img: U('1551288049-bebda4e38f71', 1400) }, { img: U('1556761175-b413da4baf72', 1400) }],
     },
     hub: { title: T2('منظومة واحدة… <em>ست وحدات</em> متخصصة', 'One hub, <em>six</em> specialist units'), sub: T2('كل اللي علامتك محتاجاه من أول سؤال لحد آخر نتيجة، تحت سقف واحد.', 'Everything your brand needs, from the first question to the last result, under one roof.') },
     method: { title: T2('منهجية <em>⁦360°⁩</em>', 'The <em>⁦360°⁩</em> method'), sub: T2('11 مرحلة بنمشي فيها مع كل عميل، من أبحاث السوق لحد خطة التنفيذ.', '11 stages we walk through with every client, from market research to the action plan.') },
     why: {
       title: T2('ليه <em>NEXORA 360</em>؟', 'Why <em>NEXORA 360</em>?'), sub: T2('السوق مقسوم بين وكالات إبداع وشركات أبحاث – إحنا بنجمع الاتنين.', 'The market is split between creative agencies and research firms – we bring both together.'),
       items: [
-        { ic: 'data', t: T2('البيانات قبل الإبداع', 'Data before creativity'), d: T2('كل فكرة بتبدأ من بحث وأرقام، مش من تخمين.', 'Every idea starts from research and numbers, not guesswork.') },
-        { ic: 'spark', t: T2('ذكاء اصطناعي في كل مرحلة', 'AI at every stage'), d: T2('أدوات AI في البحث والمحتوى والتحليل عشان نوصل أسرع وبتكلفة أقل.', 'AI tools in research, content and analysis to move faster for less.') },
-        { ic: 'globe', t: T2('فهم عميق للسوق الخليجي', 'Deep Gulf-market insight'), d: T2('رسائل وقنوات ومواسم مبنية على ثقافة جمهورك في السعودية والخليج.', 'Messages, channels and seasons built on your Saudi and Gulf audience’s culture.') },
-        { ic: 'layers', t: T2('من الخطة للتنفيذ', 'From plan to execution'), d: T2('نفس الفريق اللي عمل الاستراتيجية هو اللي بينفذها ويقيسها.', 'The team that writes the strategy runs and measures it.') },
+        { ic: 'data', img: U('1526628953301-3e589a6a8b74', 800), t: T2('البيانات قبل الإبداع', 'Data before creativity'), d: T2('كل فكرة بتبدأ من بحث وأرقام، مش من تخمين.', 'Every idea starts from research and numbers, not guesswork.') },
+        { ic: 'spark', img: U('1677442136019-21780ecad995', 800), t: T2('ذكاء اصطناعي في كل مرحلة', 'AI at every stage'), d: T2('أدوات AI في البحث والمحتوى والتحليل عشان نوصل أسرع وبتكلفة أقل.', 'AI tools in research, content and analysis to move faster for less.') },
+        { ic: 'globe', img: U('1584291527935-456e8e2dd734', 800), t: T2('فهم عميق للسوق الخليجي', 'Deep Gulf-market insight'), d: T2('رسائل وقنوات ومواسم مبنية على ثقافة جمهورك في السعودية والخليج.', 'Messages, channels and seasons built on your Saudi and Gulf audience’s culture.') },
+        { ic: 'layers', img: U('1557804506-669a67965ba0', 800), t: T2('من الخطة للتنفيذ', 'From plan to execution'), d: T2('نفس الفريق اللي عمل الاستراتيجية هو اللي بينفذها ويقيسها.', 'The team that writes the strategy runs and measures it.') },
       ],
     },
     academy: { title: T2('NEXORA <em>Academy</em>', 'NEXORA <em>Academy</em>'), sub: T2('دورات وورش وأدلة عملية في التسويق والأبحاث والذكاء الاصطناعي.', 'Practical courses, workshops and guides in marketing, research and AI.') },
     markets: {
       title: T2('قطاعات <em>بنخدمها</em>', 'Sectors <em>we serve</em>'), sub: T2('في المملكة العربية السعودية ودول الخليج', 'Across Saudi Arabia and the Gulf'),
-      items: [T2('التجزئة والتجارة الإلكترونية', 'Retail & e-commerce'), T2('العقارات', 'Real estate'), T2('الصحة والتجميل', 'Health & beauty'), T2('التعليم والتدريب', 'Education & training'), T2('السياحة والضيافة', 'Tourism & hospitality'), T2('الأغذية والمطاعم', 'Food & restaurants'), T2('التقنية والتطبيقات', 'Tech & apps'), T2('الرياضة واللياقة', 'Sports & fitness'), T2('الخدمات المالية', 'Financial services'), T2('الجهات الحكومية وغير الربحية', 'Government & non-profit')],
+      items: [
+        { t: T2('التجزئة والتجارة الإلكترونية', 'Retail & e-commerce'), img: U('1441986300917-64674bd600d8', 700) },
+        { t: T2('العقارات', 'Real estate'), img: U('1560518883-ce09059eeffa', 700) },
+        { t: T2('الصحة والتجميل', 'Health & beauty'), img: U('1576091160550-2173dba999ef', 700) },
+        { t: T2('التعليم والتدريب', 'Education & training'), img: U('1524178232363-1fb2b075b655', 700) },
+        { t: T2('السياحة والضيافة', 'Tourism & hospitality'), img: U('1566073771259-6a8506099945', 700) },
+        { t: T2('الأغذية والمطاعم', 'Food & restaurants'), img: U('1414235077428-338989a2e8c0', 700) },
+        { t: T2('التقنية والتطبيقات', 'Tech & apps'), img: U('1518770660439-4636190af475', 700) },
+        { t: T2('الرياضة واللياقة', 'Sports & fitness'), img: U('1534438327276-14e5300c3a48', 700) },
+        { t: T2('الخدمات المالية', 'Financial services'), img: U('1554224155-6726b3ff858f', 700) },
+        { t: T2('الجهات الحكومية وغير الربحية', 'Government & non-profit'), img: U('1486406146926-c627a92ad1ab', 700) }],
     },
     faq: {
       title: T2('الأسئلة <em>الشائعة</em>', 'Frequently asked <em>questions</em>'),
@@ -44,7 +56,8 @@ function homeDefaults() {
         { q: T2('إيه أول خطوة؟', 'What is the first step?'), a: T2('ابعتلنا من نموذج التواصل أو واتساب، ونرتب مكالمة مجانية نفهم فيها هدفك ونقترح الخطة المناسبة.', 'Message us via the form or WhatsApp and we will book a free call to understand your goal and suggest a plan.') },
       ],
     },
-    cta: { title: T2('جاهز تشوف علامتك من <em>كل الزوايا</em>؟', 'Ready to see your brand from <em>every angle</em>?'), text: T2('مكالمة استشارية مجانية مع فريق NEXORA 360.', 'A free consultation call with the NEXORA 360 team.'), btn: T2('احجز مكالمتك', 'Book your call') },
+    cta: { title: T2('جاهز تشوف علامتك من <em>كل الزوايا</em>؟', 'Ready to see your brand from <em>every angle</em>?'), text: T2('مكالمة استشارية مجانية مع فريق NEXORA 360.', 'A free consultation call with the NEXORA 360 team.'), btn: T2('احجز مكالمتك', 'Book your call'), img: U('1553877522-43269d4ea984', 1600) },
+    clients: { title: T2('عملاء <em>بنفتخر</em> بيهم', 'Clients <em>we’re proud of</em>'), sub: T2('شركات وثقت في NEXORA 360 لبناء نموها.', 'Companies that trusted NEXORA 360 to build their growth.') },
     contact: { title: T2('خلّينا <em>نتكلم</em>', 'Let’s <em>talk</em>'), sub: T2('قولنا عن مشروعك وهنرد عليك خلال يوم عمل.', 'Tell us about your project and we will reply within one business day.') },
   };
 }
@@ -59,13 +72,15 @@ function homeMerge(saved) {
 }
 const H = () => D.home;
 const secHead = (o, cls = '') => `<div class="sh ${cls}"><h2>${rich(tx(o.title))}</h2>${tx(o.sub) ? `<p>${esc(tx(o.sub))}</p>` : ''}</div>`;
+// صورة بأمان: لو الرابط بايظ بيظهر خلفية متدرجة بدل مكان فاضي
+const pic = (src, alt = '', cls = '', eager) => { const u = safeUrl(src); return u ? `<img class="${cls}" src="${esc(u)}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="this.classList.add('broken')">` : ''; };
 
 /* ---------------- الهيدر والفوتر ---------------- */
 function siteHeader() {
-  const nav = [['hub', L('الخدمات', 'Services')], ['method', L('المنهجية', 'Method')], ['academy', L('الأكاديمية', 'Academy')], ['why', L('ليه إحنا', 'Why us')], ['contact', L('تواصل', 'Contact')]]
-    .filter(([k]) => !H().off.includes(k) && (k !== 'academy' || D.settings.academyOn));
+  const nav = [['hub', L('الخدمات', 'Services')], ['method', L('المنهجية', 'Method')], ['academy', L('الأكاديمية', 'Academy')], ['clients', L('عملاؤنا', 'Clients')], ['why', L('ليه إحنا', 'Why us')], ['contact', L('تواصل', 'Contact')]]
+    .filter(([k]) => !H().off.includes(k) && (k !== 'academy' || D.settings.academyOn) && (k !== 'clients' || clientsOn().length));
   return `<header class="hdr"><div class="hdr-in">${brandHTML()}
-    <nav class="nav ${APP.menu ? 'open' : ''}" aria-label="${L('القائمة', 'Menu')}">${nav.map(([k, t]) => `<a href="javascript:void 0" onclick="goHome('${k}')">${t}</a>`).join('')}</nav>
+    <nav class="nav ${APP.menu ? 'open' : ''}" aria-label="${L('القائمة', 'Menu')}">${nav.map(([k, t]) => k === 'clients' ? `<a href="#clients">${t}</a>` : `<a href="javascript:void 0" onclick="goHome('${k}')">${t}</a>`).join('')}</nav>
     <div class="tools">${langBtn()}${themeBtn()}<button class="btn sm hide-s" onclick="goHome('contact')">${L('ابدأ مشروعك', 'Start a project')}</button>
     <button class="iconbtn menu-btn" onclick="APP.menu=!APP.menu;$('.nav').classList.toggle('open')" aria-label="${L('القائمة', 'Menu')}">${icon('menu')}</button></div></div></header>`;
 }
@@ -77,7 +92,7 @@ function siteFooter() {
       <p class="muted">${esc(tx(about ? about.body : '').split('\n')[0]).slice(0, 220)}</p>
       ${soc.length ? `<div class="soc">${soc.map(([k, n]) => `<a href="${esc(safeUrl(s.social[k]))}" target="_blank" rel="noopener" aria-label="${n}" title="${n}">${bicon(k)}</a>`).join('')}</div>` : ''}</div>
     <div><h4>${L('الخدمات', 'Services')}</h4>${D.services.filter(x => x.on).map(x => `<a href="javascript:void 0" onclick="goHome('hub')">${esc(x.name)}</a>`).join('')}</div>
-    <div><h4>${L('روابط', 'Links')}</h4>${D.pages.map(p => `<a href="#page-${esc(p.slug)}">${esc(tx(p.t))}</a>`).join('')}${D.settings.academyOn ? `<a href="javascript:void 0" onclick="goHome('academy')">${L('الأكاديمية', 'Academy')}</a>` : ''}</div>
+    <div><h4>${L('روابط', 'Links')}</h4>${D.pages.map(p => `<a href="#page-${esc(p.slug)}">${esc(tx(p.t))}</a>`).join('')}${clientsOn().length ? `<a href="#clients">${L('عملاؤنا', 'Our clients')}</a>` : ''}${D.settings.academyOn ? `<a href="javascript:void 0" onclick="goHome('academy')">${L('الأكاديمية', 'Academy')}</a>` : ''}</div>
     <div><h4>${L('تواصل معنا', 'Contact')}</h4>
       ${s.email ? `<a href="mailto:${esc(s.email)}">${icon('mail', 16)} <span class="ltr">${esc(s.email)}</span></a>` : ''}
       ${waOk() ? `<a href="${waLink()}" target="_blank" rel="noopener">${bicon('whatsapp', 16)} <span class="ltr">+${esc(waNum())}</span></a>` : ''}
@@ -91,41 +106,50 @@ function siteFooter() {
 /* ---------------- الأقسام ---------------- */
 const SEC = {
   hero() {
-    const h = H().hero;
+    const h = H().hero, slides = (h.slides || []).filter(x => safeUrl(x.img)), photos = h.visual !== 'globe' && slides.length;
+    const art = photos
+      ? `<div class="hero-art photos"><div class="hero-frame">${slides.map((x, i) => `<div class="hs ${i === 0 ? 'on' : ''}">${pic(x.img, '', '', i === 0)}</div>`).join('')}<div class="hero-shade"></div></div>
+         <div class="hero-badge"><img src="${LOGO_MARK}" alt="" width="54" height="49"><div><b>360°</b><span>${L('رؤية كاملة لعلامتك', 'A full view of your brand')}</span></div></div>
+         ${slides.length > 1 ? `<div class="hero-dots">${slides.map((x, i) => `<button class="${i === 0 ? 'on' : ''}" onclick="heroGo(${i},1)" aria-label="${i + 1}"></button>`).join('')}</div>` : ''}</div>`
+      : `<div class="hero-art" aria-hidden="true"><canvas id="globe"></canvas><img src="${LOGO_MARK}" alt="" class="hero-logo"></div>`;
     return `<section class="hero" id="s-hero"><div class="wrap hero-g">
       <div class="hero-tx"><span class="badge">${esc(tx(h.badge))}</span><h1>${rich(tx(h.title))}</h1><p class="lead">${esc(tx(h.text))}</p>
         <div class="row"><button class="btn lg" onclick="goHome('contact')">${esc(tx(h.btn))} ${icon('arrow', 18, 'flip')}</button><button class="btn lg ghost" onclick="goHome('hub')">${esc(tx(h.btn2))}</button></div>
-        <div class="pills">${(h.pills || []).map(p => `<span>${esc(tx(p))}</span>`).join('<i></i>')}</div></div>
-      <div class="hero-art" aria-hidden="true"><canvas id="globe"></canvas><img src="${LOGO_MARK}" alt="" class="hero-logo"></div>
+        <div class="pills">${(h.pills || []).map(p => `<span>${esc(tx(p))}</span>`).join('<i></i>')}</div></div>${art}
     </div></section>`;
   },
   hub() {
     return `<section class="band" id="s-hub"><div class="wrap">${secHead(H().hub)}
       <div class="hub-top"><span class="hub-core">NEXORA <b>HUB</b></span><span class="muted">Strategy • Creativity • Growth</span></div>
-      <div class="hub-g">${D.services.filter(s => s.on).map(s => `<article class="svc"><div class="svc-h"><span class="svc-ic">${icon(s.ic, 24)}</span><div><h3 class="ltr-name">${esc(s.name)}</h3><span class="muted">${esc(tx(s.t))}</span></div></div>
+      <div class="hub-g">${D.services.filter(s => s.on).map(s => `<article class="svc">${safeUrl(s.img) ? `<div class="svc-img ph">${pic(s.img, tx(s.t))}</div>` : ''}<div class="svc-in"><div class="svc-h"><span class="svc-ic">${icon(s.ic, 22)}</span><div><h3>${esc(s.name)}</h3><span class="muted">${esc(tx(s.t))}</span></div></div>
         <p>${esc(tx(s.d))}</p><ul>${(s.items || []).map(i => `<li>${icon('check', 16)}<span>${esc(tx(i))}</span></li>`).join('')}</ul>
-        <button class="btn sm ghost" onclick="pickService('${esc(s.id)}')">${L('اطلب الخدمة', 'Request this service')}</button></article>`).join('')}</div></div></section>`;
+        <button class="btn sm ghost" onclick="pickService('${esc(s.id)}')">${L('اطلب الخدمة', 'Request this service')}</button></div></article>`).join('')}</div></div></section>`;
   },
   method() {
     return `<section class="band alt" id="s-method"><div class="wrap">${secHead(H().method)}
-      <div class="mth"><div class="ring-box"><svg id="ring" viewBox="0 0 400 400" role="img" aria-label="${L('دائرة مراحل المنهجية', 'Method stages ring')}"></svg><div class="ring-c" id="ringc"></div></div>
+      <div class="mth"><div class="ring-box" onmouseenter="MT.hover=1" onmouseleave="MT.hover=0"><svg id="ring" viewBox="0 0 400 400" role="img" aria-label="${L('دائرة مراحل المنهجية', 'Method stages ring')}"></svg><div class="ring-c" id="ringc"></div></div>
       <div class="mth-side"><ol class="steps" id="steps"></ol><div class="step-card" id="stepcard" aria-live="polite"></div></div></div></div></section>`;
   },
   why() {
     const w = H().why;
-    return `<section class="band" id="s-why"><div class="wrap">${secHead(w)}<div class="why-g">${(w.items || []).map(i => `<div class="why"><span class="why-ic">${icon(i.ic || 'spark', 26)}</span><h3>${esc(tx(i.t))}</h3><p>${esc(tx(i.d))}</p></div>`).join('')}</div></div></section>`;
+    return `<section class="band" id="s-why"><div class="wrap">${secHead(w)}<div class="why-g">${(w.items || []).map(i => `<div class="why">${safeUrl(i.img) ? `<div class="why-img ph">${pic(i.img, tx(i.t))}<span class="why-ic">${icon(i.ic || 'spark', 22)}</span></div>` : `<span class="why-ic solo">${icon(i.ic || 'spark', 26)}</span>`}<div class="why-in"><h3>${esc(tx(i.t))}</h3><p>${esc(tx(i.d))}</p></div></div>`).join('')}</div></div></section>`;
+  },
+  clients() {
+    const cs = clientsOn(); if (!cs.length) return '';
+    return `<section class="band alt" id="s-clients"><div class="wrap">${secHead(H().clients)}<div class="logos">${cs.slice(0, 12).map(c => `<div class="logo-c" title="${esc(c.name)}">${safeUrl(c.logo) ? pic(c.logo, c.name) : `<b>${esc(c.name)}</b>`}</div>`).join('')}</div>
+      <div class="center"><a class="btn ghost" href="#clients">${L('كل العملاء ومشاريعهم', 'All clients & projects')} ${icon('arrow', 16, 'flip')}</a></div></div></section>`;
   },
   academy() {
     if (!D.settings.academyOn) return '';
     return `<section class="band alt" id="s-academy"><div class="wrap">${secHead(H().academy)}
       <div class="ac-bar"><label class="ac-search">${icon('search')}<input id="acq" type="search" placeholder="${L('ابحث عن دورة…', 'Search courses…')}" value="${esc(AC.q)}" oninput="AC.q=this.value;acPaint()"></label>
-        <div class="chips">${[['all', L('الكل', 'All')]].concat(COURSE_TYPES.map(c => [c[0], L(c[1], c[2])])).map(([k, t]) => `<button class="chip ${AC.type === k ? 'on' : ''}" onclick="AC.type='${k}';acPaint()">${t}</button>`).join('')}</div>
+        <div class="chips">${[['all', L('الكل', 'All')]].concat(COURSE_TYPES.map(c => [c[0], L(c[1], c[2])])).map(([k, t]) => `<button class="chip ${AC.type === k ? 'on' : ''}" data-k="${k}" onclick="AC.type='${k}';acPaint()">${t}</button>`).join('')}</div>
         <label class="ac-sort"><span>${L('ترتيب:', 'Sort:')}</span><select id="acs" onchange="AC.sort=this.value;acPaint()">${[['rec', L('الموصى به', 'Recommended')], ['new', L('الأحدث', 'Newest')], ['az', L('أبجدي', 'A–Z')]].map(([k, t]) => `<option value="${k}" ${AC.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
       <div class="ac-g" id="acg"></div></div></section>`;
   },
   markets() {
     const m = H().markets;
-    return `<section class="band" id="s-markets"><div class="wrap">${secHead(m)}<div class="mk">${(m.items || []).map(i => `<span>${esc(tx(i))}</span>`).join('')}</div></div></section>`;
+    return `<section class="band" id="s-markets"><div class="wrap">${secHead(m)}<div class="mk-g">${(m.items || []).map(i => { const it = typeof i === 'object' && i.t ? i : { t: i, img: '' }; return `<figure class="mk-c">${safeUrl(it.img) ? `<div class="mk-img ph">${pic(it.img, tx(it.t))}</div>` : `<div class="mk-img ph"></div>`}<figcaption>${esc(tx(it.t))}</figcaption></figure>`; }).join('')}</div></div></section>`;
   },
   faq() {
     const f = H().faq;
@@ -133,7 +157,8 @@ const SEC = {
   },
   cta() {
     const c = H().cta;
-    return `<section class="cta" id="s-cta"><div class="wrap cta-in"><div><h2>${rich(tx(c.title))}</h2><p>${esc(tx(c.text))}</p></div><button class="btn lg light" onclick="goHome('contact')">${esc(tx(c.btn))}</button></div></section>`;
+    return `<section class="band cta-band" id="s-cta"><div class="wrap"><div class="cta">${safeUrl(c.img) ? `<div class="cta-bg">${pic(c.img)}</div>` : ''}<div class="cta-in"><div><span class="badge">NEXORA 360</span><h2>${rich(tx(c.title))}</h2><p>${esc(tx(c.text))}</p></div>
+      <div class="cta-act"><button class="btn lg" onclick="goHome('contact')">${esc(tx(c.btn))} ${icon('arrow', 18, 'flip')}</button>${waOk() ? `<a class="btn lg ghost on-dark" href="${waLink()}" target="_blank" rel="noopener">${bicon('whatsapp', 18)} ${L('واتساب', 'WhatsApp')}</a>` : ''}</div></div></div></div></section>`;
   },
   contact() {
     const s = D.settings;
@@ -142,14 +167,15 @@ const SEC = {
       ${waOk() ? `<a href="${waLink()}" target="_blank" rel="noopener">${bicon('whatsapp', 20)}<div><small>${L('واتساب', 'WhatsApp')}</small><b class="ltr">+${esc(waNum())}</b></div></a>` : ''}
       ${tx(s.address) ? `<div>${icon('pin')}<div><small>${L('الموقع', 'Location')}</small><b>${esc(tx(s.address))}</b></div></div>` : ''}
       ${tx(s.hours) ? `<div>${icon('clock')}<div><small>${L('مواعيد العمل', 'Working hours')}</small><b>${esc(tx(s.hours))}</b></div></div>` : ''}</div></div>
-      <form class="card ct-form" id="ctf" onsubmit="submitLead(event)" novalidate>
-        <div class="fg2"><div class="field"><label for="f_name" class="req">${L('الاسم', 'Name')}</label><input class="input" id="f_name" autocomplete="name" required></div>
-        <div class="field"><label for="f_company">${L('الشركة', 'Company')}</label><input class="input" id="f_company" autocomplete="organization"></div>
-        <div class="field"><label for="f_email" class="req">${L('البريد الإلكتروني', 'Email')}</label><input class="input ltr" id="f_email" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="f_phone">${L('الجوال', 'Mobile')}</label><input class="input ltr" id="f_phone" type="tel" autocomplete="tel" placeholder="05XXXXXXXX"></div>
+      <form class="card ct-form" id="ctf" onsubmit="submitLead(event)" novalidate data-t="${Date.now()}">
+        <div class="fg2"><div class="field"><label for="f_name" class="req">${L('الاسم', 'Name')}</label><input class="input" id="f_name" autocomplete="name" maxlength="160" required></div>
+        <div class="field"><label for="f_company">${L('الشركة', 'Company')}</label><input class="input" id="f_company" autocomplete="organization" maxlength="160"></div>
+        <div class="field"><label for="f_email" class="req">${L('البريد الإلكتروني', 'Email')}</label><input class="input ltr" id="f_email" type="email" autocomplete="email" maxlength="160" required></div>
+        <div class="field"><label for="f_phone" class="req">${L('رقم الجوال', 'Mobile number')}</label><input class="input ltr" id="f_phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="05XXXXXXXX" required></div>
         <div class="field"><label for="f_service">${L('الخدمة', 'Service')}</label><select class="input" id="f_service"><option value="">${L('اختار…', 'Choose…')}</option>${D.services.filter(x => x.on).map(x => `<option value="${esc(x.id)}">${esc(x.name)} – ${esc(tx(x.t))}</option>`).join('')}<option value="other">${L('أخرى', 'Other')}</option></select></div>
         <div class="field"><label for="f_budget">${L('الميزانية التقريبية', 'Approx. budget')}</label><select class="input" id="f_budget">${BUDGETS.map(b => `<option value="${b[0]}">${L(b[1], b[2])}</option>`).join('')}</select></div></div>
-        <div class="field"><label for="f_msg" class="req">${L('عن مشروعك', 'About your project')}</label><textarea class="input" id="f_msg" rows="4" required></textarea></div>
+        <div class="field"><label for="f_msg" class="req">${L('عن مشروعك', 'About your project')}</label><textarea class="input" id="f_msg" rows="4" maxlength="2000" required></textarea></div>
+        <div class="hp" aria-hidden="true"><label for="f_web">Website</label><input id="f_web" tabindex="-1" autocomplete="off"></div>
         <div id="f_err" class="err" role="alert"></div>
         <button class="btn block lg" type="submit">${L('إرسال', 'Send')} ${icon('arrow', 18, 'flip')}</button>
         <p class="tiny muted">${L('بإرسالك النموذج انت موافق على', 'By sending you agree to our')} <a href="#page-privacy">${L('سياسة الخصوصية', 'privacy policy')}</a>.</p></form></div></section>`;
@@ -162,15 +188,24 @@ function landingHTML() {
   return siteHeader() + `<main>${H().order.filter(k => !H().off.includes(k) && SEC[k]).map(k => SEC[k]()).join('')}</main>` + siteFooter();
 }
 
+/* ---------------- صفحة العملاء ---------------- */
+function clientsPage() {
+  const cs = clientsOn();
+  return siteHeader() + `<main class="wrap pg"><button class="btn sm ghost" onclick="goHome()">${icon('back', 16, 'flip')} ${L('الرئيسية', 'Home')}</button>
+    <div class="sh start" style="margin-top:20px">${secHead(H().clients, 'start').replace(/^<div class="sh start">|<\/div>$/g, '')}</div>
+    ${cs.length ? `<div class="cl-g">${cs.map(c => `<article class="cl"><div class="cl-logo">${safeUrl(c.logo) ? pic(c.logo, c.name) : `<b>${esc(c.name)}</b>`}</div><div class="cl-b"><h3>${esc(c.name)}</h3>${tx(c.sector) ? `<span class="tag">${esc(tx(c.sector))}</span>` : ''}${tx(c.d) ? `<p>${esc(tx(c.d))}</p>` : ''}${safeUrl(c.url) ? `<a class="small" href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener">${L('زيارة الموقع', 'Visit website')} ${icon('ext', 14)}</a>` : ''}</div></article>`).join('')}</div>`
+      : `<div class="empty">${icon('users', 28)}<div>${L('قريباً – بنجهّز قائمة عملائنا', 'Coming soon – we’re preparing our client list')}</div></div>`}
+    <div class="center" style="margin-top:28px"><button class="btn lg" onclick="goHome('contact')">${L('انضم لعملائنا', 'Become a client')} ${icon('arrow', 18, 'flip')}</button></div></main>` + siteFooter();
+}
+
 /* ---------------- الأكاديمية ---------------- */
 const AC = { q: '', type: 'all', sort: 'rec' };
 function courseCover(c, big) {
+  const h = +c.hue || 210, gid = 'g' + esc(c.id) + (big ? 'b' : '');
+  const fallback = `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 85% 52%)"/><stop offset="1" stop-color="hsl(${h + 50} 70% 28%)"/></linearGradient></defs>
+    <rect width="320" height="180" fill="url(#${gid})"/>${coverNet(c.id)}<circle cx="250" cy="40" r="70" fill="#fff" opacity=".07"/></svg>`;
   const im = safeUrl(c.img);
-  if (im) return `<div class="cv"><img src="${esc(im)}" alt="" loading="lazy"></div>`;
-  const h = +c.hue || 210;
-  return `<div class="cv" style="--h:${h}"><svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${esc(c.id)}${big ? 'b' : ''}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 85% 52%)"/><stop offset="1" stop-color="hsl(${h + 50} 70% 28%)"/></linearGradient></defs>
-    <rect width="320" height="180" fill="url(#g${esc(c.id)}${big ? 'b' : ''})"/>${coverNet(c.id)}<circle cx="250" cy="40" r="70" fill="#fff" opacity=".07"/></svg>
-    <span class="cv-ic">${icon(c.ic || 'book', big ? 96 : 64)}</span><span class="cv-tag">NEXORA Academy</span></div>`;
+  return `<div class="cv ${im ? 'has-img' : ''}" style="--h:${h}">${fallback}${im ? pic(im, tx(c.t)) : `<span class="cv-ic">${icon(c.ic || 'book', big ? 96 : 64)}</span>`}<span class="cv-badge">${icon(c.ic || 'book', 16)}</span><span class="cv-tag">NEXORA Academy</span></div>`;
 }
 function coverNet(seedStr) {
   let s = 0; for (const ch of String(seedStr)) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
@@ -188,12 +223,12 @@ function acList() {
   return list;
 }
 function acPaint() {
-  const g = $('#acg'); if (!g) return; $$('.chip').forEach(b => b.classList.toggle('on', b.getAttribute('onclick').includes(`'${AC.type}'`)));
+  const g = $('#acg'); if (!g) return; $$('.ac-bar .chip').forEach(b => b.classList.toggle('on', b.dataset.k === AC.type));
   const list = acList();
   g.innerHTML = list.length ? list.map(c => `<article class="crs"><a href="#course-${esc(c.id)}" aria-label="${esc(tx(c.t))}">${courseCover(c)}</a>
     <div class="crs-b"><div class="crs-m"><span class="tag t-${esc(c.type)}">${typeName(c.type)}</span>${tx(c.dur) ? `<span class="muted small">${icon('clock', 14)} ${esc(tx(c.dur))}</span>` : ''}</div>
     <h3>${esc(tx(c.t))}</h3><p>${esc(tx(c.d))}</p>
-    <div class="crs-f"><span class="small muted">${L('بواسطة', 'By')} NEXORA Academy</span>${c.price ? `<b class="price">${esc(c.price)}</b>` : ''}</div>
+    <div class="crs-f"><span class="small muted">${L('بواسطة', 'By')} NEXORA Academy</span>${priceOf(c) ? `<b class="price">${esc(priceOf(c))}</b>` : ''}</div>
     <a class="btn sm ghost block" href="#course-${esc(c.id)}">${L('اعرف المزيد', 'Learn more')}</a></div></article>`).join('')
     : `<div class="empty">${icon('search', 28)}<div>${L('مفيش نتائج – جرّب كلمة تانية', 'No results – try another word')}</div></div>`;
 }
@@ -203,11 +238,41 @@ function coursePage(id) {
   const msg = L('مرحباً NEXORA 360، عايز أعرف تفاصيل: ', 'Hi NEXORA 360, I’d like details about: ') + tx(c.t);
   return siteHeader() + `<main class="wrap pg"><button class="btn sm ghost" onclick="goHome('academy')">${icon('back', 16, 'flip')} ${L('كل الدورات', 'All courses')}</button>
     <div class="cp"><div class="cp-cv">${courseCover(c, true)}</div><div class="cp-tx"><span class="tag t-${esc(c.type)}">${typeName(c.type)}</span><h1>${esc(tx(c.t))}</h1><p class="lead">${esc(tx(c.d))}</p>
-      <div class="cp-meta">${tx(c.level) ? `<div><small>${L('المستوى', 'Level')}</small><b>${esc(tx(c.level))}</b></div>` : ''}${tx(c.dur) ? `<div><small>${L('المدة', 'Duration')}</small><b>${esc(tx(c.dur))}</b></div>` : ''}<div><small>${L('السعر', 'Price')}</small><b>${esc(c.price || L('تواصل معنا', 'Contact us'))}</b></div></div>
+      <div class="cp-meta">${tx(c.level) ? `<div><small>${L('المستوى', 'Level')}</small><b>${esc(tx(c.level))}</b></div>` : ''}${tx(c.dur) ? `<div><small>${L('المدة', 'Duration')}</small><b>${esc(tx(c.dur))}</b></div>` : ''}<div><small>${L('السعر', 'Price')}</small><b>${esc(priceOf(c) || L('تواصل معنا', 'Contact us'))}</b></div></div>
       ${(c.learn || []).length ? `<h3>${L('هتتعلم إيه', 'What you’ll learn')}</h3><ul class="learn">${c.learn.map(i => `<li>${icon('check', 18)}<span>${esc(tx(i))}</span></li>`).join('')}</ul>` : ''}
-      <div class="row">${safeUrl(c.link) ? `<a class="btn lg" href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener">${L('سجّل الآن', 'Enrol now')} ${icon('ext', 16)}</a>` : ''}
+      <div class="row">${safeUrl(c.link) ? `<a class="btn lg" href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener">${L('سجّل الآن', 'Enrol now')} ${icon('ext', 16)}</a>` : canEnroll(c) ? `<button class="btn lg" onclick="enrollOpen('${esc(c.id)}')">${L('اشترك الآن', 'Enrol now')} ${icon('arrow', 18, 'flip')}</button>` : ''}
       ${waOk() ? `<a class="btn lg ${safeUrl(c.link) ? 'ghost' : ''}" href="${waLink(msg)}" target="_blank" rel="noopener">${bicon('whatsapp', 18)} ${L('اسأل على واتساب', 'Ask on WhatsApp')}</a>` : ''}
       <button class="btn lg ghost" onclick="APP.pendingCourse='${esc(c.id)}';goHome('contact')">${L('سجّل اهتمامك', 'Register interest')}</button></div></div></div></main>` + siteFooter();
+}
+/* ---------------- الاشتراك في دورة (طلب + تعليمات الدفع) ---------------- */
+const payOn = () => (D.payMethods || []).filter(m => m.on);
+const canEnroll = c => +c.amount > 0 && payOn().length > 0;
+function enrollOpen(id) {
+  const c = D.courses.find(x => x.id === id); if (!c) return;
+  modal(L('الاشتراك في: ', 'Enrol in: ') + tx(c.t), `<form id="enf" onsubmit="enrollSubmit(event,'${esc(c.id)}')" novalidate data-t="${Date.now()}">
+    <div class="sum"><span>${esc(tx(c.t))}</span><b>${esc(money(c.amount))}</b></div>
+    <div class="fg2"><div class="field"><label for="e_name" class="req">${L('الاسم', 'Name')}</label><input class="input" id="e_name" autocomplete="name" maxlength="160"></div>
+    <div class="field"><label for="e_phone" class="req">${L('رقم الجوال', 'Mobile number')}</label><input class="input ltr" id="e_phone" type="tel" autocomplete="tel" maxlength="20" placeholder="05XXXXXXXX"></div></div>
+    <div class="field"><label for="e_email" class="req">${L('البريد الإلكتروني', 'Email')}</label><input class="input ltr" id="e_email" type="email" autocomplete="email" maxlength="160"></div>
+    <div class="field"><label>${L('طريقة الدفع', 'Payment method')}</label><div class="pm">${payOn().map((m, i) => `<label class="pm-o"><input type="radio" name="e_pm" value="${esc(m.id)}" ${i === 0 ? 'checked' : ''}><span>${esc(tx(m.t))}</span></label>`).join('')}</div></div>
+    <div class="hp" aria-hidden="true"><input id="e_web" tabindex="-1" autocomplete="off"></div>
+    <div class="err" id="e_err" role="alert"></div><button class="btn block lg" type="submit">${L('تأكيد الطلب', 'Confirm order')}</button></form>`, '', { noFocus: false });
+}
+async function enrollSubmit(e, id) {
+  e.preventDefault(); const c = D.courses.find(x => x.id === id), f = $('#enf');
+  if (val('e_web') || Date.now() - (+f.dataset.t || 0) < 2500) return closeModal();
+  const o = { name: val('e_name'), phone: val('e_phone'), email: val('e_email'), method: (f.querySelector('[name=e_pm]:checked') || {}).value || '' };
+  const bad = []; if (o.name.length < 2) bad.push(L('الاسم', 'Name')); if (!phoneOk(o.phone)) bad.push(L('رقم الجوال', 'Mobile')); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(o.email)) bad.push(L('البريد', 'Email'));
+  if (bad.length) { $('#e_err').textContent = L('راجع: ', 'Please check: ') + bad.join('، '); return; }
+  const order = Object.assign({ id: uid('or'), at: new Date().toISOString(), courseId: c.id, course: tx(c.t), amount: +c.amount, status: 'pending', note: '' }, o);
+  f.querySelector('button[type=submit]').disabled = true;
+  const ok = await addOrder(order);
+  if (!ok) { $('#e_err').textContent = L('حصلت مشكلة – جرّب تاني أو كلمنا على واتساب', 'Something went wrong – retry or WhatsApp us'); f.querySelector('button[type=submit]').disabled = false; return; }
+  const m = (D.payMethods || []).find(x => x.id === o.method) || {};
+  const wa = L('مرحباً، سجلت في دورة ', 'Hi, I enrolled in ') + tx(c.t) + ' – ' + money(c.amount) + '\n' + L('الاسم: ', 'Name: ') + o.name + '\n' + L('مرفق إيصال الدفع.', 'Payment receipt attached.');
+  $('.mdl-b').innerHTML = `<div class="done">${icon('check', 40)}<h3>${L('تم تسجيل طلبك ✓', 'Your order is registered ✓')}</h3><p class="muted">${L('كمّل الدفع بالطريقة دي، وبعد التأكيد هنبعتلك تفاصيل الدورة على إيميلك.', 'Complete the payment below; once confirmed we will email you the course details.')}</p>
+    <div class="pay-box"><b>${esc(tx(m.t))} · ${esc(money(c.amount))}</b><div>${esc(tx(m.details)).replace(/\n/g, '<br>')}</div>${safeUrl(m.link) ? `<a class="btn" href="${esc(safeUrl(m.link))}" target="_blank" rel="noopener">${L('ادفع الآن', 'Pay now')} ${icon('ext', 16)}</a>` : ''}</div>
+    ${waOk() ? `<a class="btn ghost" href="${waLink(wa)}" target="_blank" rel="noopener">${bicon('whatsapp', 18)} ${L('ابعت إيصال الدفع على واتساب', 'Send the receipt on WhatsApp')}</a>` : ''}</div>`;
 }
 function publicPage(slug) {
   const p = pageBy(slug);
@@ -215,14 +280,20 @@ function publicPage(slug) {
     <button class="btn ghost" onclick="goHome()">${icon('back', 16, 'flip')} ${L('الرئيسية', 'Home')}</button></main>` + siteFooter();
 }
 
-/* ---------------- نموذج التواصل ---------------- */
+/* ---------------- نموذج التواصل (البريد والجوال إجباريين + حماية من السبام) ---------------- */
 function pickService(id) { goHome('contact'); setTimeout(() => { const s = $('#f_service'); if (s) s.value = id; }, 350); }
+const phoneOk = p => { const d = p.replace(/[\s\-()]/g, ''); return /^\+?\d{8,15}$/.test(d); };
 async function submitLead(e) {
   e.preventDefault();
+  const form = $('#ctf');
+  // فخ للبرامج الآلية: خانة مخفية لو اتملت، أو إرسال أسرع من 3 ثواني من فتح الصفحة
+  if (val('f_web') || Date.now() - (+form.dataset.t || 0) < 3000) { form.innerHTML = `<div class="done">${icon('check', 40)}<h3>${L('وصلتنا رسالتك ✓', 'Message received ✓')}</h3></div>`; return; }
+  try { const last = +localStorage.getItem('nexora_lead_t') || 0; if (Date.now() - last < 60000) { $('#f_err').textContent = L('استنى دقيقة قبل ما تبعت رسالة تانية', 'Please wait a minute before sending another message'); return; } } catch (x) {}
   const f = { name: val('f_name'), company: val('f_company'), email: val('f_email'), phone: val('f_phone'), service: val('f_service'), budget: val('f_budget'), msg: val('f_msg') };
   const bad = [];
   if (f.name.length < 2) bad.push(['f_name', L('الاسم', 'Name')]);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) bad.push(['f_email', L('البريد', 'Email')]);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) bad.push(['f_email', L('البريد الإلكتروني', 'Email')]);
+  if (!phoneOk(f.phone)) bad.push(['f_phone', L('رقم الجوال', 'Mobile number')]);
   if (f.msg.length < 5) bad.push(['f_msg', L('الرسالة', 'Message')]);
   $$('#ctf .input').forEach(i => i.classList.remove('bad'));
   if (bad.length) { bad.forEach(([id]) => $('#' + id).classList.add('bad')); $('#f_err').textContent = L('راجع الخانات دي: ', 'Please check: ') + bad.map(b => b[1]).join('، '); $('#' + bad[0][0]).focus(); return; }
@@ -232,14 +303,17 @@ async function submitLead(e) {
   const ok = await addLead(lead);
   btn.disabled = false;
   if (!ok) { $('#f_err').textContent = L('حصلت مشكلة في الإرسال – جرّب تاني أو كلمنا على واتساب', 'Sending failed – try again or WhatsApp us'); return; }
+  try { localStorage.setItem('nexora_lead_t', Date.now()); } catch (x) {}
   const sv = svcById(f.service);
   const wa = `${L('مرحباً NEXORA 360', 'Hi NEXORA 360')}\n${L('الاسم', 'Name')}: ${f.name}${f.company ? '\n' + L('الشركة', 'Company') + ': ' + f.company : ''}${sv ? '\n' + L('الخدمة', 'Service') + ': ' + sv.name : ''}\n${f.msg}`;
-  $('#ctf').innerHTML = `<div class="done">${icon('check', 40)}<h3>${L('وصلتنا رسالتك ✓', 'Message received ✓')}</h3><p class="muted">${L('شكراً يا ', 'Thank you, ')}${esc(f.name)}. ${L('فريقنا هيتواصل معاك خلال يوم عمل.', 'Our team will contact you within one business day.')}</p>
+  form.innerHTML = `<div class="done">${icon('check', 40)}<h3>${L('وصلتنا رسالتك ✓', 'Message received ✓')}</h3><p class="muted">${L('شكراً يا ', 'Thank you, ')}${esc(f.name)}. ${L('فريقنا هيتواصل معاك خلال يوم عمل.', 'Our team will contact you within one business day.')}</p>
     ${waOk() ? `<a class="btn" href="${waLink(wa)}" target="_blank" rel="noopener">${bicon('whatsapp', 18)} ${L('كمّل على واتساب', 'Continue on WhatsApp')}</a>` : ''}</div>`;
 }
 
-/* ---------------- دائرة المنهجية ---------------- */
-const MT = { i: 0, timer: null, user: false };
+/* ---------------- دائرة المنهجية ----------------
+   بتلف لوحدها: كل مرحلة بتظهر لمدة (الإعدادات ← سرعة الدائرة، الافتراضي ثانية)،
+   والضغط على أي مرحلة بيوقفها 8 ثواني وبعدين تكمّل. الوقوف بالماوس عليها بيوقفها برضو. */
+const MT = { i: 0, timer: null, pause: 0, hover: 0 };
 function mthPaint() {
   const svg = $('#ring'); if (!svg) return;
   const st = D.steps, n = st.length || 1, R = 160, c = 200, act = MT.i % n;
@@ -250,20 +324,31 @@ function mthPaint() {
     <circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="var(--line)" stroke-width="6"/>${arc}
     <circle cx="${c}" cy="${c}" r="${R - 38}" fill="none" stroke="var(--line)" stroke-dasharray="2 7"/>
     ${st.map((s, k) => { const [x, y] = pos(k), on = k === act, past = k < act; return `<g class="rn ${on ? 'on' : ''}" tabindex="0" role="button" aria-label="${esc(tx(s.t))}" onclick="mthGo(${k},1)" onkeydown="if(event.key==='Enter')mthGo(${k},1)">
-      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on ? 22 : 16}" fill="${on ? 'url(#rg)' : past ? 'var(--c1s)' : 'var(--card)'}" stroke="${on || past ? 'var(--c1)' : 'var(--line)'}" stroke-width="2"/>
-      <text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="middle" font-size="${on ? 15 : 13}" font-weight="700" fill="${on ? '#fff' : 'var(--ink)'}">${k + 1}</text></g>`; }).join('')}`;
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on ? 23 : 17}" fill="${on ? 'url(#rg)' : 'var(--card)'}" stroke="${on || past ? 'var(--c1)' : 'var(--line)'}" stroke-width="2.5"/>
+      <text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="middle" font-size="${on ? 15 : 13}" font-weight="700" fill="${on ? '#fff' : past ? 'var(--c1t)' : 'var(--ink)'}">${k + 1}</text></g>`; }).join('')}`;
   const s = st[act]; if (!s) return;
   $('#ringc').innerHTML = `<b>360°</b><span class="ltr">${esc(s.en)}</span><small>${act + 1} / ${n}</small>`;
   $('#steps').innerHTML = st.map((x, k) => `<li class="${k === act ? 'on' : ''}"><button onclick="mthGo(${k},1)"><span class="n">${k + 1}</span><span>${esc(tx(x.t))}</span></button></li>`).join('');
-  $('#stepcard').innerHTML = `<small class="ltr">${esc(s.en)}</small><h3>${esc(tx(s.t))}</h3><p>${esc(tx(s.d))}</p>${tx(s.out) ? `<div class="out">${icon('page', 16)} <span>${L('المُخرج:', 'Deliverable:')} <b>${esc(tx(s.out))}</b></span></div>` : ''}`;
+  $('#stepcard').innerHTML = `<small class="ltr">${esc(s.en)}</small><h3>${esc(tx(s.t))}</h3><p>${esc(tx(s.d))}</p>${tx(s.out) ? `<div class="out">${icon('page', 16)} <b>${esc(tx(s.out))}</b></div>` : ''}`;
 }
-function mthGo(k, user) { MT.i = k; if (user) { MT.user = true; clearInterval(MT.timer); } mthPaint(); }
+function mthGo(k, user) { MT.i = k; if (user) MT.pause = Date.now() + 8000; mthPaint(); }
 function mthInit() {
   clearInterval(MT.timer); mthPaint();
-  if (!MT.user && !matchMedia('(prefers-reduced-motion: reduce)').matches) MT.timer = setInterval(() => { if (!$('#ring')) return clearInterval(MT.timer); if (!document.hidden) mthGo((MT.i + 1) % (D.steps.length || 1)); }, 4500);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ms = Math.max(0.5, Math.min(10, +D.settings.ringSec || 1)) * 1000;
+  MT.timer = setInterval(() => { if (!$('#ring')) return clearInterval(MT.timer); if (document.hidden || MT.hover || Date.now() < MT.pause) return; mthGo((MT.i + 1) % (D.steps.length || 1)); }, ms);
 }
 
-/* ---------------- الكرة الأرضية المتحركة في البانر ---------------- */
+/* ---------------- صور البانر المتغيّرة ---------------- */
+const HS = { i: 0, timer: null, pause: 0 };
+function heroGo(i, user) { const s = $$('.hs'), d = $$('.hero-dots button'); if (!s.length) return; HS.i = (i + s.length) % s.length; s.forEach((x, k) => x.classList.toggle('on', k === HS.i)); d.forEach((x, k) => x.classList.toggle('on', k === HS.i)); if (user) HS.pause = Date.now() + 10000; }
+function heroInit() {
+  clearInterval(HS.timer); HS.i = 0;
+  if ($$('.hs').length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  HS.timer = setInterval(() => { if (!$('.hs')) return clearInterval(HS.timer); if (document.hidden || Date.now() < HS.pause) return; heroGo(HS.i + 1); }, 5000);
+}
+
+/* ---------------- الكرة الأرضية المتحركة (لو البانر على وضع globe) ---------------- */
 let GLOBE = null;
 function globeInit() {
   const cv = $('#globe'); if (!cv) return; if (GLOBE) cancelAnimationFrame(GLOBE.raf);
@@ -283,7 +368,6 @@ function globeInit() {
       if (d < 0.09) { const z = (P[i][2] + P[j][2]) / 2, al = (z + 1.2) / 2.2 * (dark ? 0.5 : 0.42); ctx.strokeStyle = `rgba(${z > 0 ? '56,189,248' : '139,92,246'},${al.toFixed(3)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(P[i][0], P[i][1]); ctx.lineTo(P[j][0], P[j][1]); ctx.stroke(); }
     }
     P.forEach(([x, y, z]) => { const s = 1.2 + (z + 1) * 1.3; ctx.fillStyle = z > 0 ? `rgba(56,189,248,${(0.45 + z * 0.5).toFixed(2)})` : `rgba(139,92,246,${(0.25 + (z + 1) * 0.2).toFixed(2)})`; ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill(); });
-    // الحلقة المدارية
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.18);
     const gr = ctx.createLinearGradient(-R * 1.25, 0, R * 1.25, 0); gr.addColorStop(0, '#38bdf8'); gr.addColorStop(1, '#8b5cf6');
     ctx.strokeStyle = gr; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(0, 0, R * 1.22, R * 0.3, 0, 0.15, Math.PI * 2 - 0.35); ctx.stroke();
@@ -294,4 +378,7 @@ function globeInit() {
   frame();
   if (still) window.addEventListener('resize', frame, { once: true });
 }
-function homeAfter() { if (APP.route === 'home') { globeInit(); mthInit(); acPaint(); } if (APP.pendingCourse) { const c = D.courses.find(x => x.id === APP.pendingCourse); APP.pendingCourse = null; setTimeout(() => { const m = $('#f_msg'), b = $('#f_budget'); if (m && c) { m.value = L('مهتم بـ: ', 'Interested in: ') + tx(c.t); } if (b) b.value = 'course'; }, 60); } }
+function homeAfter() {
+  if (APP.route === 'home') { globeInit(); heroInit(); mthInit(); acPaint(); }
+  if (APP.pendingCourse) { const c = D.courses.find(x => x.id === APP.pendingCourse); APP.pendingCourse = null; setTimeout(() => { const m = $('#f_msg'), b = $('#f_budget'); if (m && c) { m.value = L('مهتم بـ: ', 'Interested in: ') + tx(c.t); } if (b) b.value = 'course'; }, 60); }
+}

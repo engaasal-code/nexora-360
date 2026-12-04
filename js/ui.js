@@ -62,6 +62,7 @@ const SOCIALS = [['instagram', 'Instagram'], ['x', 'X'], ['linkedin', 'LinkedIn'
    الروابط:  /            الموقع للزوار
              #admin       لوحة الإدارة
              #course-ID   صفحة دورة
+             #clients     صفحة العملاء
              #page-about  صفحة تعريفية (about / privacy / terms) */
 const APP = { route: 'home', param: '', view: 'overview', menu: false, admin: null };
 const PREF_KEY = 'nexora_prefs_v1';
@@ -71,6 +72,8 @@ function onHash() {
   const h = decodeURIComponent((location.hash || '').slice(1));
   const prev = APP.route + APP.param;
   if (h === 'admin') { APP.route = 'admin'; APP.param = ''; }
+  else if (h === 'clients') { APP.route = 'clients'; APP.param = ''; }
+  else if (/(^|&)(access_token|error_description|type)=/.test(h)) { APP.route = 'admin'; APP.param = ''; return render(); }
   else if (h.startsWith('course-')) { APP.route = 'course'; APP.param = h.slice(7); }
   else if (h.startsWith('page-')) { APP.route = 'page'; APP.param = h.slice(5); }
   else { APP.route = 'home'; APP.param = ''; }
@@ -128,3 +131,13 @@ function pickImage(cb, maxW, maxH) {
   i.onchange = async () => { const f = i.files[0]; if (!f) return; if (f.size > 8e6) return toast(L('الصورة كبيرة جداً (أقصى 8MB)', 'Image too large (max 8MB)'), 'bad'); try { cb(await fileToDataURL(f, maxW, maxH)); } catch (e) { toast(L('ملف الصورة مش مقروء', 'Unreadable image'), 'bad'); } };
   i.click();
 }
+
+/* ---------------- حماية الواجهة ----------------
+   - منع فتح الموقع جوه iframe على موقع تاني (حماية من clickjacking) على الدومين الحقيقي.
+   - روابط خارجية بتتفتح بـ noopener. */
+(function () {
+  const h = location.hostname;
+  if ((h.endsWith('nexora-360.com') || h.endsWith('github.io')) && window.top !== window.self) {
+    try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = 'none'; }
+  }
+})();

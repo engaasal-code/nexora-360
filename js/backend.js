@@ -1,70 +1,153 @@
 /* =====================================================================
    الربط بالسيرفر (Supabase) – بيشتغل بس لو ملّيت js/config.js
    الجداول (supabase/schema.sql):
-     site_data  صف واحد فيه كل محتوى الموقع (JSON) – الكل يقرأ، المدير بس يعدّل
-     leads      طلبات التواصل – أي زائر يضيف، المدير بس يشوف ويعدّل ويحذف
-     visits     عدّاد الزيارات اليومي (بدون أي بيانات شخصية)
-     admins     حسابات المديرين
+     site_data     صف واحد فيه كل محتوى الموقع (JSON) – الكل يقرأ، المحرر/المدير بس يعدّل
+     leads         طلبات التواصل – أي زائر يضيف، المبيعات/المدير بس يشوف
+     orders        طلبات الاشتراك في الدورات – نفس القواعد
+     visits        عدّاد الزيارات اليومي (بدون أي بيانات شخصية)
+     admin_emails  الإيميلات المسموح لها بالإدارة + دور كل واحد (المالك بس يعدّل)
+     admin_log     سجل النشاط
+     storage/media الصور المرفوعة
+   الحماية: كلمة مرور + التحقق بخطوتين (اختياري) + قواعد RLS في قاعدة البيانات
    ===================================================================== */
 let SB = null;
 const LIVE = { ready: false };
-function sbc() { if (!SB && IS_LIVE) SB = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); return SB; }
+function sbc() { if (!SB && IS_LIVE) SB = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } }); return SB; }
+const backTo = () => location.origin + location.pathname.replace(/admin\/?(index\.html)?$/, '');
 
 async function liveLoadSite() {
   const { data, error } = await sbc().from('site_data').select('data').eq('id', 1).maybeSingle();
   if (error) throw error;
-  const leads = D && Array.isArray(D.leads) ? D.leads : [], visits = D && D.visits ? D.visits : {};
-  D = mergeDefaults(Object.assign({}, (data && data.data) || {}, { leads: [], visits: {} }));
-  D.leads = leads; D.visits = visits;
+  const keep = {}; ['leads', 'orders', 'visits', 'log', 'admins'].forEach(k => keep[k] = D && D[k] ? D[k] : (k === 'visits' ? {} : []));
+  D = mergeDefaults(Object.assign({}, (data && data.data) || {}, { leads: [], orders: [], log: [], admins: [], visits: {} }));
+  Object.assign(D, keep);
 }
 async function liveBoot() {
-  D = mergeDefaults({ leads: [], visits: {} });
+  D = mergeDefaults({ leads: [], orders: [], log: [], admins: [], visits: {} });
+  sbc().auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { APP.recovery = true; APP.route = 'admin'; if (LIVE.ready) render(); } });
   await liveLoadSite();
   const { data: { session } } = await sbc().auth.getSession();
-  if (session) { const { data: ok } = await sbc().rpc('is_admin'); if (ok) { APP.admin = { email: session.user.email }; await liveLoadLeads(); } }
+  if (session) await liveResolveAdmin(session.user);
   LIVE.ready = true;
 }
-async function liveSaveSite() {
-  try {
-    const content = Object.assign({}, D); delete content.leads; delete content.visits;
-    const { error } = await sbc().from('site_data').upsert({ id: 1, data: content, updated_at: new Date().toISOString() });
-    if (error) throw error; return true;
-  } catch (e) { console.error(e); return false; }
+// بيحدد هل المستخدم الحالي مدير، ودوره، ومحتاج يدخل كود التحقق بخطوتين ولا لأ
+async function liveResolveAdmin(user) {
+  const aal = await sbc().auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal.data && aal.data.nextLevel === 'aal2' && aal.data.currentLevel !== 'aal2') { APP.mfaNeeded = true; return false; }
+  const { data, error } = await sbc().rpc('my_admin');
+  const me = Array.isArray(data) ? data[0] : data;
+  if (error || !me || !me.role) { APP.admin = null; return false; }
+  APP.admin = { email: user.email, role: me.role, mustChange: !(user.user_metadata && user.user_metadata.pw_set) };
+  await liveLoadPrivate();
+  return true;
 }
 async function liveSignIn(email, password) {
   const { data, error } = await sbc().auth.signInWithPassword({ email, password });
-  if (error) return { ok: false, msg: L('البريد أو كلمة المرور غلط', 'Wrong email or password') };
-  const { data: ok } = await sbc().rpc('is_admin');
-  if (!ok) { await sbc().auth.signOut(); return { ok: false, msg: L('الحساب ده مش مدير – ضيفه في جدول admins (شوف SETUP.md)', 'This account is not an admin – add it to the admins table (see SETUP.md)') }; }
-  return { ok: true, email: data.user.email };
+  if (error) return { ok: false, msg: /confirm/i.test(error.message) ? L('لازم تأكد بريدك الأول من الرسالة اللي وصلتك', 'Please confirm your email first from the message you received') : L('البريد أو كلمة المرور غلط', 'Wrong email or password') };
+  const ok = await liveResolveAdmin(data.user);
+  if (APP.mfaNeeded) return { ok: false, mfa: true };
+  if (!ok) { await sbc().auth.signOut(); return { ok: false, msg: L('الحساب ده مش ضمن حسابات الإدارة', 'This account is not an admin account') }; }
+  return { ok: true };
 }
-async function liveSignOut() { try { await sbc().auth.signOut(); } catch (e) {} D.leads = []; D.visits = {}; }
-async function liveLoadLeads() {
+async function liveMfaVerify(code) {
+  const { data } = await sbc().auth.mfa.listFactors();
+  const f = data && data.totp && data.totp.find(x => x.status === 'verified');
+  if (!f) return false;
+  const { error } = await sbc().auth.mfa.challengeAndVerify({ factorId: f.id, code });
+  if (error) return false;
+  APP.mfaNeeded = false; const { data: { user } } = await sbc().auth.getUser();
+  return await liveResolveAdmin(user);
+}
+// تسجيل أول مرة لإيميل اتضاف كمدير (قاعدة البيانات بترفض أي إيميل مش في القائمة)
+async function liveSignUp(email, password) {
+  const { error } = await sbc().auth.signUp({ email, password, options: { emailRedirectTo: backTo() + '#admin', data: { pw_set: true } } });
+  if (error) return { ok: false, msg: /saving new user|not allowed/i.test(error.message) ? L('الإيميل ده مش مضاف كمدير – اطلب من المالك يضيفه', 'This email is not an admin – ask the owner to add it') : error.message };
+  return { ok: true };
+}
+// استعادة كلمة المرور: الرابط بيتبعت لإيميل المالك بس (OWNER_EMAIL في js/config.js)
+async function liveReset() { const { error } = await sbc().auth.resetPasswordForEmail(OWNER_EMAIL, { redirectTo: backTo() }); return !error; }
+async function liveUpdatePassword(pw) { const { error } = await sbc().auth.updateUser({ password: pw, data: { pw_set: true } }); if (error) return error.message; if (APP.admin) APP.admin.mustChange = false; return ''; }
+async function liveSignOut() { try { await sbc().auth.signOut(); } catch (e) {} ['leads', 'orders', 'log', 'admins'].forEach(k => D[k] = []); D.visits = {}; }
+
+/* ---------- التحقق بخطوتين (تطبيق Google Authenticator / Microsoft Authenticator) ---------- */
+async function mfaFactors() { const { data } = await sbc().auth.mfa.listFactors(); return (data && data.totp) || []; }
+async function mfaEnroll() {
+  (await mfaFactors()).filter(f => f.status !== 'verified').forEach(f => sbc().auth.mfa.unenroll({ factorId: f.id }));
+  const { data, error } = await sbc().auth.mfa.enroll({ factorType: 'totp', friendlyName: 'NEXORA ' + new Date().toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) });
+  if (error) return { err: error.message }; return data;
+}
+async function mfaConfirm(factorId, code) { const { error } = await sbc().auth.mfa.challengeAndVerify({ factorId, code }); return error ? error.message : ''; }
+async function mfaRemove(factorId) { const { error } = await sbc().auth.mfa.unenroll({ factorId }); return error ? error.message : ''; }
+
+/* ---------- البيانات الخاصة بالإدارة ---------- */
+async function liveLoadPrivate() {
+  const can = k => PERMS[k].includes(APP.admin.role), q = (t) => sbc().from(t).select('*').order('created_at', { ascending: false }).limit(3000);
   try {
-    const { data, error } = await sbc().from('leads').select('*').order('created_at', { ascending: false }).limit(2000);
-    if (error) throw error;
-    D.leads = (data || []).map(r => ({ id: r.id, at: r.created_at, name: r.name, company: r.company || '', email: r.email, phone: r.phone || '', service: r.service || '', budget: r.budget || '', msg: r.msg, status: r.status || 'new', note: r.note || '', lang: r.lang }));
-    const since = new Date(); since.setDate(since.getDate() - 70);
-    const v = await sbc().from('visits').select('day,n').gte('day', ymd(since));
-    D.visits = {}; (v.data || []).forEach(r => D.visits[r.day] = r.n);
-  } catch (e) { console.error(e); toast(L('مقدرناش نحمّل الطلبات', 'Could not load leads'), 'bad'); }
+    if (can('leads')) { const r = await q('leads'); D.leads = (r.data || []).map(x => ({ id: x.id, at: x.created_at, name: x.name, company: x.company || '', email: x.email, phone: x.phone || '', service: x.service || '', budget: x.budget || '', msg: x.msg, status: x.status, note: x.note || '', value: +x.value || 0, lang: x.lang })); }
+    if (can('orders')) { const r = await q('orders'); D.orders = (r.data || []).map(x => ({ id: x.id, at: x.created_at, courseId: x.course_id, course: x.course, amount: +x.amount || 0, name: x.name, email: x.email, phone: x.phone, method: x.method, status: x.status, note: x.note || '' })); }
+    if (can('log')) { const r = await q('admin_log'); D.log = (r.data || []).map(x => ({ at: x.created_at, email: x.email, action: x.action, detail: x.detail || '' })); }
+    if (can('staff')) { const r = await sbc().from('admin_emails').select('*').order('created_at'); D.admins = (r.data || []).map(x => ({ email: x.email, role: x.role, at: x.created_at })); }
+    const since = new Date(); since.setDate(since.getDate() - 400);
+    const v = await sbc().from('visits').select('day,n').gte('day', ymd(since)); D.visits = {}; (v.data || []).forEach(r => D.visits[r.day] = r.n);
+  } catch (e) { console.error(e); toast(L('مقدرناش نحمّل كل البيانات', 'Could not load all data'), 'bad'); }
+}
+async function liveSaveSite() {
+  try {
+    const content = Object.assign({}, D); ['leads', 'orders', 'visits', 'log', 'admins'].forEach(k => delete content[k]);
+    const { error } = await sbc().from('site_data').upsert({ id: 1, data: content, updated_at: new Date().toISOString() });
+    if (error) throw error; logAction('save', L('حفظ تعديلات المحتوى', 'Saved content changes')); return true;
+  } catch (e) { console.error(e); return false; }
 }
 
-/* ---------- طلبات التواصل (بتشتغل في النسختين) ---------- */
+/* ---------- طلبات التواصل وطلبات الدورات (النسختين) ---------- */
 async function addLead(l) {
   if (!IS_LIVE) { D.leads.unshift(l); persistRaw(); return true; }
   const { error } = await sbc().from('leads').insert({ name: l.name, company: l.company, email: l.email, phone: l.phone, service: l.service, budget: l.budget, msg: l.msg, lang: l.lang });
   if (error) console.error(error); return !error;
 }
-async function leadPersist(l) {
-  if (!IS_LIVE) { persistRaw(); return true; }
-  const { error } = await sbc().from('leads').update({ status: l.status, note: l.note }).eq('id', l.id);
+async function addOrder(o) {
+  if (!IS_LIVE) { D.orders.unshift(o); persistRaw(); return true; }
+  const { error } = await sbc().from('orders').insert({ course_id: o.courseId, course: o.course, amount: o.amount, name: o.name, email: o.email, phone: o.phone, method: o.method });
   if (error) console.error(error); return !error;
 }
-async function leadRemove(id) {
-  if (!IS_LIVE) { D.leads = D.leads.filter(x => x.id !== id); persistRaw(); return true; }
-  const { error } = await sbc().from('leads').delete().eq('id', id);
-  if (error) { console.error(error); toast(L('مقدرناش نحذف', 'Could not delete'), 'bad'); } return !error;
+async function rowSave(table, id, patch) {
+  if (!IS_LIVE) { persistRaw(); return true; }
+  const { error } = await sbc().from(table).update(patch).eq('id', id); if (error) console.error(error); return !error;
+}
+async function rowDelete(table, id) {
+  if (!IS_LIVE) { persistRaw(); return true; }
+  const { error } = await sbc().from(table).delete().eq('id', id); if (error) { console.error(error); toast(L('مقدرناش نحذف', 'Could not delete'), 'bad'); } return !error;
+}
+
+/* ---------- حسابات الإدارة (المالك بس) ---------- */
+async function adminAdd(email, role) {
+  email = email.trim().toLowerCase();
+  if (!IS_LIVE) { D.admins = D.admins.filter(a => a.email !== email); D.admins.push({ email, role, at: new Date().toISOString() }); persistRaw(); return ''; }
+  const { error } = await sbc().from('admin_emails').upsert({ email, role }); return error ? error.message : '';
+}
+async function adminRemove(email) {
+  if (!IS_LIVE) { D.admins = D.admins.filter(a => a.email !== email); persistRaw(); return ''; }
+  const { error } = await sbc().from('admin_emails').delete().eq('email', email); return error ? error.message : '';
+}
+
+/* ---------- سجل النشاط ---------- */
+function logAction(action, detail) {
+  const me = APP.admin ? APP.admin.email : '';
+  const row = { at: new Date().toISOString(), email: me, action, detail: String(detail || '').slice(0, 300) };
+  D.log = D.log || []; D.log.unshift(row); if (D.log.length > 1000) D.log.length = 1000;
+  if (!IS_LIVE) { persistRaw(); return; }
+  sbc().from('admin_log').insert({ action, detail: row.detail }).then(() => {}, () => {});
+}
+
+/* ---------- رفع الصور ---------- */
+async function uploadMedia(file, maxW = 1600, maxH = 1200) {
+  const url = await fileToDataURL(file, maxW, maxH, 0.82);
+  if (!IS_LIVE) return url;
+  const blob = await (await fetch(url)).blob(), ext = blob.type.includes('webp') ? 'webp' : 'jpg';
+  const name = new Date().toISOString().slice(0, 7) + '/' + uid('m') + '.' + ext;
+  const { error } = await sbc().storage.from('media').upload(name, blob, { contentType: blob.type, upsert: false, cacheControl: '31536000' });
+  if (error) throw error;
+  return sbc().storage.from('media').getPublicUrl(name).data.publicUrl;
 }
 
 /* ---------- عدّاد الزيارات (مرة واحدة لكل زائر في الجلسة، والإدارة مش بتتحسب) ---------- */

@@ -7,6 +7,7 @@ function render() {
   try {
     if (APP.route === 'admin') { root.innerHTML = adminIn() ? adminShell() : adminLoginHTML(); title = 'NEXORA 360 – ' + L('لوحة الإدارة', 'Admin'); }
     else if (APP.route === 'course') { root.innerHTML = coursePage(APP.param); const c = D.courses.find(x => x.id === APP.param); if (c) title = tx(c.t) + ' – NEXORA Academy'; }
+    else if (APP.route === 'clients') { root.innerHTML = clientsPage(); title = L('عملاؤنا', 'Our clients') + ' – NEXORA 360'; }
     else if (APP.route === 'page') { root.innerHTML = publicPage(APP.param); const p = pageBy(APP.param); if (p) title = tx(p.t) + ' – NEXORA 360'; }
     else root.innerHTML = landingHTML();
   } catch (e) { console.error(e); root.innerHTML = `<div class="wrap pg"><h2>Error</h2><pre>${esc(e.stack)}</pre></div>`; }
