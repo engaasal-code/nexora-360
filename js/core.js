@@ -111,7 +111,7 @@ function seed() {
       email: 'eng.a.asal@gmail.com', whatsapp: '9665XXXXXXXX', phone: '',
       address: T2('المملكة العربية السعودية', 'Saudi Arabia'), hours: T2('الأحد – الخميس، 9 ص – 6 م', 'Sun – Thu, 9am – 6pm'),
       social: { instagram: '', x: '', linkedin: '', tiktok: '', youtube: '', snapchat: '' },
-      monthGoal: 30, revenueGoal: 0, academyOn: true, ringSec: 1,
+      monthGoal: 30, revenueGoal: 0, academyOn: true, ringSec: 1, bgAnim: true,
       currency: { code: 'SAR', ar: 'ر.س', en: 'SAR' },
     },
     home: homeDefaults(),

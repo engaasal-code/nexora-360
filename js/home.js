@@ -379,6 +379,69 @@ function globeInit() {
   if (still) window.addEventListener('resize', frame, { once: true });
 }
 function homeAfter() {
+  bgInit();
   if (APP.route === 'home') { globeInit(); heroInit(); mthInit(); acPaint(); }
   if (APP.pendingCourse) { const c = D.courses.find(x => x.id === APP.pendingCourse); APP.pendingCourse = null; setTimeout(() => { const m = $('#f_msg'), b = $('#f_budget'); if (m && c) { m.value = L('مهتم بـ: ', 'Interested in: ') + tx(c.t); } if (b) b.value = 'course'; }, 60); }
+}
+
+/* ---------------- الخلفية المتحركة لكل الموقع ----------------
+   شبكة نقط (سماوي + بنفسجي) بتتحرك ببطء وتتوصل بخطوط + إضاءات ناعمة متحركة،
+   وبتتفاعل مع حركة الماوس. بتقف لوحدها لما التاب يبقى مش ظاهر،
+   وبتبقى ثابتة لو الجهاز مفعّل "تقليل الحركة". تتقفل من الإدارة ← الإعدادات العامة. */
+const BG = { cv: null, raf: 0, pts: [], mouse: null, t: 0 };
+function bgOn() { return APP.route !== 'admin' && D && D.settings && D.settings.bgAnim !== false; }
+function bgInit() {
+  if (!bgOn()) { if (BG.cv) BG.cv.style.display = 'none'; document.documentElement.classList.remove('has-bg'); return; }
+  document.documentElement.classList.add('has-bg');
+  if (!BG.cv) {
+    BG.cv = document.createElement('canvas'); BG.cv.id = 'bgfx'; BG.cv.setAttribute('aria-hidden', 'true'); document.body.prepend(BG.cv);
+    window.addEventListener('resize', bgSize, { passive: true });
+    window.addEventListener('pointermove', e => { BG.mouse = [e.clientX, e.clientY]; }, { passive: true });
+    window.addEventListener('pointerleave', () => { BG.mouse = null; });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && bgOn()) bgLoop(); });
+    bgSize();
+  }
+  BG.cv.style.display = '';
+  if (!BG.raf) bgLoop();
+}
+function bgSize() {
+  const cv = BG.cv; if (!cv) return;
+  const dpr = Math.min(1.5, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  const n = Math.round(Math.min(110, Math.max(28, W * H / 15000)));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  BG.pts = Array.from({ length: n }, () => ({ x: rnd(0, W), y: rnd(0, H), vx: rnd(-0.22, 0.22), vy: rnd(-0.22, 0.22), r: rnd(1, 2.4), c: Math.random() < 0.62 ? 0 : 1 }));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) bgFrame(true);
+}
+function bgFrame(still) {
+  const cv = BG.cv, ctx = cv.getContext('2d'), W = innerWidth, H = innerHeight, dark = isDark();
+  const C = dark ? [[56, 189, 248], [139, 92, 246]] : [[14, 165, 233], [124, 58, 237]], A = dark ? 1 : 0.7;
+  ctx.clearRect(0, 0, W, H);
+  // إضاءات ناعمة بتتحرك
+  const t = BG.t;
+  [[0.18 + 0.08 * Math.sin(t * 0.00021), 0.25 + 0.1 * Math.cos(t * 0.00017), 0.55, C[1], 0.16], [0.82 + 0.07 * Math.cos(t * 0.00019), 0.7 + 0.1 * Math.sin(t * 0.00023), 0.5, C[0], 0.13], [0.55 + 0.1 * Math.sin(t * 0.00013), 0.05 + 0.06 * Math.cos(t * 0.00029), 0.4, C[0], 0.08]].forEach(([fx, fy, fr, c, a]) => {
+    const x = fx * W, y = fy * H, r = fr * Math.max(W, H), g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${c},${a * A})`); g.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  });
+  const P = BG.pts, D2 = 140 * 140, M = BG.mouse;
+  if (!still) P.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (M) { const dx = M[0] - p.x, dy = M[1] - p.y, d = dx * dx + dy * dy; if (d < 180 * 180 && d > 1) { p.x += dx / Math.sqrt(d) * 0.18; p.y += dy / Math.sqrt(d) * 0.18; } }
+    if (p.x < -20) p.x = W + 20; else if (p.x > W + 20) p.x = -20;
+    if (p.y < -20) p.y = H + 20; else if (p.y > H + 20) p.y = -20;
+  });
+  ctx.lineWidth = 1;
+  for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+    const a = P[i], b = P[j], dx = a.x - b.x, dy = a.y - b.y, d = dx * dx + dy * dy;
+    if (d < D2) { const al = (1 - d / D2) * 0.32 * A; ctx.strokeStyle = `rgba(${C[a.c]},${al.toFixed(3)})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+  }
+  if (M) P.forEach(p => { const dx = M[0] - p.x, dy = M[1] - p.y, d = dx * dx + dy * dy; if (d < 170 * 170) { ctx.strokeStyle = `rgba(${C[0]},${((1 - d / 28900) * 0.45 * A).toFixed(3)})`; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(M[0], M[1]); ctx.stroke(); } });
+  P.forEach(p => { ctx.fillStyle = `rgba(${C[p.c]},${(0.75 * A).toFixed(2)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); });
+}
+function bgLoop() {
+  cancelAnimationFrame(BG.raf); BG.raf = 0;
+  if (!BG.cv || !bgOn()) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { bgFrame(true); return; }
+  const step = ts => { if (document.hidden || !bgOn()) { BG.raf = 0; return; } BG.t = ts; bgFrame(false); BG.raf = requestAnimationFrame(step); };
+  BG.raf = requestAnimationFrame(step);
 }

@@ -538,3 +538,10 @@ code{direction:ltr;unicode-bidi:isolate;background:var(--card2);padding:2px 6px;
 .top-visit{display:none}
 @media (max-width:960px){.top-visit{display:inline-flex}}
 @media (max-width:600px){.top-visit span{display:none}}
+/* الخلفية المتحركة */
+#bgfx{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block}
+html.has-bg{background:var(--bg)}
+html.has-bg body{background:transparent}
+html.has-bg .band.alt{background:color-mix(in srgb,var(--bg2) 55%,transparent)}
+html.has-bg .ftr{background:color-mix(in srgb,var(--bg2) 80%,transparent)}
+html.has-bg .hero{background:radial-gradient(900px 500px at 15% 50%,var(--c2s),transparent 60%)}
