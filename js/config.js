@@ -12,8 +12,8 @@
    ===================================================================== */
 const LOGO_MARK = 'assets/logo.png';
 
-const SUPABASE_URL = '';        // مثال: 'https://abcdefgh.supabase.co'
-const SUPABASE_ANON_KEY = '';   // مثال: 'sb_publishable_...'
+const SUPABASE_URL = 'https://wvubqihzwsecynnkoqlk.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_s9ggXzqFvd3wZvUaAwKd0g_XR79dDno';  // مفتاح عام – آمن في الموقع
 
 // إيميل صاحب الموقع: هو بس اللي بيوصله رابط استعادة كلمة المرور، وهو بس اللي يضيف أو يشيل مديرين
 const OWNER_EMAIL = 'eng.a.asal@gmail.com';
