@@ -141,3 +141,19 @@ function pickImage(cb, maxW, maxH) {
     try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = 'none'; }
   }
 })();
+
+/* ---------------- زرار العين لإظهار/إخفاء كلمة المرور ----------------
+   بيتضاف تلقائياً لأي خانة كلمة مرور في الموقع (الدخول، كلمة المرور الجديدة، التأكيد…) */
+function pwEnhance() {
+  document.querySelectorAll('input[type=password]:not([data-eye])').forEach(inp => {
+    inp.dataset.eye = '1';
+    const w = document.createElement('div'); w.className = 'pw-wrap';
+    inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pw-eye';
+    const set = show => { b.innerHTML = icon(show ? 'eyeoff' : 'eye', 20); b.setAttribute('aria-label', show ? L('إخفاء كلمة المرور', 'Hide password') : L('إظهار كلمة المرور', 'Show password')); b.title = b.getAttribute('aria-label'); b.setAttribute('aria-pressed', show ? 'true' : 'false'); };
+    set(false);
+    b.addEventListener('click', () => { const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; set(show); inp.focus({ preventScroll: true }); });
+    w.appendChild(b);
+  });
+}
+new MutationObserver(pwEnhance).observe(document.documentElement, { childList: true, subtree: true });
