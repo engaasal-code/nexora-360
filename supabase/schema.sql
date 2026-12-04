@@ -106,7 +106,7 @@ create or replace function public.orders_server_price()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare c jsonb;
 begin
-  select x into c from public.site_data s, jsonb_array_elements(s.data -> 'courses') x where s.id = 1 and x ->> 'id' = new.course_id limit 1;
+  select e.v into c from public.site_data s, jsonb_array_elements(s.data -> 'courses') as e(v) where s.id = 1 and e.v ->> 'id' = new.course_id limit 1;
   if c is null or coalesce(nullif(c ->> 'amount', '')::numeric, 0) <= 0 then raise exception 'Unknown course'; end if;
   new.amount := (c ->> 'amount')::numeric;
   new.course := coalesce(c -> 't' ->> 'ar', c -> 't' ->> 'en', new.course);
