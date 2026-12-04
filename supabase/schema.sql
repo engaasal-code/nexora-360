@@ -191,6 +191,19 @@ create policy visits_read on public.visits for select to authenticated using (pu
 create policy log_insert on public.admin_log for insert to authenticated with check (public.admin_role() is not null and email = lower(coalesce(auth.jwt() ->> 'email', '')));
 create policy log_read   on public.admin_log for select to authenticated using (public.has_role('owner', 'manager'));
 
+-- ===================== صلاحيات الوصول (يدوي – بدون أي صلاحية تلقائية) =====================
+-- الزائر (anon): يقرأ المحتوى، ويضيف طلب تواصل أو طلب دورة بس.
+-- المدير (authenticated): الباقي، وقواعد RLS فوق بتحدد مين يعمل إيه.
+revoke all on public.admin_emails, public.site_data, public.leads, public.orders, public.visits, public.admin_log from anon, authenticated;
+grant select on public.site_data to anon, authenticated;
+grant insert, update on public.site_data to authenticated;
+grant insert on public.leads, public.orders to anon, authenticated;
+grant select, update, delete on public.leads, public.orders to authenticated;
+grant select on public.visits to authenticated;
+grant select, insert, update, delete on public.admin_emails to authenticated;
+grant select, insert on public.admin_log to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
 -- ===================== الصور (Storage) =====================
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('media', 'media', true, 5242880, array['image/webp', 'image/jpeg', 'image/png'])
