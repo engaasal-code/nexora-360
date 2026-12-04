@@ -528,3 +528,13 @@ code{direction:ltr;unicode-bidi:isolate;background:var(--card2);padding:2px 6px;
 .pw-eye{position:absolute;top:50%;right:4px;transform:translateY(-50%);width:42px;height:40px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:9px;display:flex;align-items:center;justify-content:center}
 .pw-eye:hover{color:var(--ink);background:var(--card2)}
 .pw-eye[aria-pressed=true]{color:var(--c1t)}
+/* زرار زيارة الموقع في لوحة الإدارة */
+.visit{display:flex;gap:8px;align-items:center;margin:4px 2px 10px}
+.visit-btn{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:30px;background:var(--grad);color:#fff;text-decoration:none;font-weight:700;font-size:15px;box-shadow:0 6px 18px var(--c2s)}
+.visit-btn span{flex:1}
+.visit-btn:hover{filter:brightness(1.08)}
+.visit-share{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--c1t);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.visit-share:hover{background:var(--c1s)}
+.top-visit{display:none}
+@media (max-width:960px){.top-visit{display:inline-flex}}
+@media (max-width:600px){.top-visit span{display:none}}

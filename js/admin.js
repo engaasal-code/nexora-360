@@ -140,11 +140,17 @@ function adminShell() {
   const V = { overview: AD_overview, leads: AD_leads, orders: AD_orders, finance: AD_finance, clients: AD_clients, courses: AD_courses, services: AD_services, method: AD_method, home: AD_home, pages: AD_pages, contact: AD_contact, payments: AD_payments, staff: AD_staff, security: AD_security, log: AD_log, settings: AD_settings };
   return `<div class="adm ${APP.menu ? 'side-open' : ''}"><aside class="side"><div class="side-h">${brandHTML("location.hash=''")}</div>
     <div class="me"><span class="av">${esc(APP.admin.email[0].toUpperCase())}</span><div><b class="ltr">${esc(APP.admin.email)}</b><small>${roleName(APP.admin.role)}</small></div></div>
+    <div class="visit"><a class="visit-btn" href="${esc(backTo())}" target="_blank" rel="noopener">${icon('globe', 18)}<span>${L('زيارة الموقع', 'Visit website')}</span>${icon('arrow', 16, 'flip')}</a><button class="visit-share" onclick="shareSite()" aria-label="${L('مشاركة لينك الموقع', 'Share site link')}" title="${L('مشاركة لينك الموقع', 'Share site link')}">${icon('share', 18)}</button></div>
     <nav>${clean.map(i => i.grp ? `<div class="sg">${i.grp}</div>` : `<button class="si ${i.v === cur.v ? 'on' : ''}" onclick="admGo('${i.v}')">${icon(i.i)}<span>${i.t}</span>${i.b ? `<em>${i.b}</em>` : ''}</button>`).join('')}</nav>
     <div class="side-f"><a class="si" href="./" target="_blank" rel="noopener">${icon('ext')}<span>${L('فتح الموقع', 'Open site')}</span></a><button class="si" onclick="admLogout()">${icon('logout')}<span>${L('خروج', 'Sign out')}</span></button></div></aside>
     <div class="side-bg" onclick="APP.menu=false;render()"></div>
-    <div class="adm-main"><div class="adm-top"><button class="iconbtn menu-btn" onclick="APP.menu=!APP.menu;render()" aria-label="${L('القائمة', 'Menu')}">${icon('menu')}</button><h1>${cur.t}</h1><span class="sp"></span>${IS_LIVE ? '' : `<span class="pill warn">${L('نسخة تجريبية', 'Demo')}</span>`}${langBtn()}${themeBtn()}</div>
+    <div class="adm-main"><div class="adm-top"><button class="iconbtn menu-btn" onclick="APP.menu=!APP.menu;render()" aria-label="${L('القائمة', 'Menu')}">${icon('menu')}</button><h1>${cur.t}</h1><span class="sp"></span><a class="btn sm top-visit" href="${esc(backTo())}" target="_blank" rel="noopener">${icon('globe', 16)} <span>${L('زيارة الموقع', 'Visit website')}</span></a>${IS_LIVE ? '' : `<span class="pill warn">${L('نسخة تجريبية', 'Demo')}</span>`}${langBtn()}${themeBtn()}</div>
     ${PERMS.content.includes(APP.admin.role) || PERMS.settings.includes(APP.admin.role) ? SB_html() : ''}<div class="adm-body">${V[cur.v]()}</div></div></div>`;
+}
+async function shareSite() {
+  const url = backTo();
+  try { if (navigator.share) { await navigator.share({ title: 'NEXORA 360', url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  copyText(url);
 }
 function admGo(v) { APP.view = v; APP.menu = false; render(); window.scrollTo(0, 0); }
 
