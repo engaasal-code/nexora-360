@@ -85,6 +85,14 @@ create table if not exists public.leads (
 alter table public.leads add column if not exists value numeric;
 create index if not exists leads_created_idx on public.leads (created_at desc);
 
+-- أعمدة المساعد الذكي (طلبات جاية من المحادثة)
+alter table public.leads alter column phone drop not null;
+alter table public.leads alter column email drop not null;
+alter table public.leads add column if not exists source text not null default 'form' check (source in ('form', 'chat'));
+alter table public.leads add column if not exists lead_status text check (lead_status in ('hot', 'warm', 'cold'));
+alter table public.leads add column if not exists chat_id text unique check (char_length(chat_id) <= 64);
+alter table public.leads add column if not exists transcript jsonb;
+
 -- ===================== 4) طلبات الدورات =====================
 create table if not exists public.orders (
   id         uuid primary key default gen_random_uuid(),
@@ -150,6 +158,22 @@ create table if not exists public.admin_log (
   detail     text check (char_length(detail) <= 300)
 );
 
+-- ===================== 7) المساعد الذكي: حد أقصى للرسائل =====================
+-- كل IP ليه حد يومي، وفيه حد يومي للموقع كله (حماية من تكلفة API عالية). الجدول ده محدش يوصله غير السيرفر.
+create table if not exists public.chat_rate (ip text not null, day date not null, n int not null default 0, primary key (ip, day));
+create or replace function public.chat_hit(p_ip text)
+returns table (ip_count int, day_total int) language plpgsql security definer set search_path = public as $$
+declare d date := (now() at time zone 'Asia/Riyadh')::date; c int; t int;
+begin
+  insert into public.chat_rate (ip, day, n) values (left(coalesce(p_ip, 'x'), 64), d, 1)
+  on conflict (ip, day) do update set n = public.chat_rate.n + 1 returning n into c;
+  select coalesce(sum(n), 0) into t from public.chat_rate where day = d;
+  delete from public.chat_rate where day < d - 7;
+  return query select c, t;
+end $$;
+revoke all on function public.chat_hit(text) from public, anon, authenticated;
+grant execute on function public.chat_hit(text) to service_role;
+
 -- ===================== قواعد الأمان (RLS) =====================
 alter table public.admin_emails enable row level security;
 alter table public.site_data    enable row level security;
@@ -157,6 +181,7 @@ alter table public.leads        enable row level security;
 alter table public.orders       enable row level security;
 alter table public.visits       enable row level security;
 alter table public.admin_log    enable row level security;
+alter table public.chat_rate    enable row level security;
 
 do $$ declare r record; begin
   for r in select policyname, tablename from pg_policies where schemaname = 'public' and tablename in ('admin_emails','site_data','leads','orders','visits','admin_log') loop
@@ -176,7 +201,8 @@ create policy site_insert on public.site_data for insert to authenticated with c
 create policy site_update on public.site_data for update to authenticated using (public.has_role('owner', 'manager', 'editor')) with check (public.has_role('owner', 'manager', 'editor'));
 
 -- الطلبات: الزائر يضيف بس (بحالة جديد ومن غير ملاحظات) – المالك/المدير/المبيعات يشوفوا ويعدّلوا
-create policy leads_insert on public.leads for insert to anon, authenticated with check (status = 'new' and note is null and value is null);
+-- نموذج الموقع: البريد والجوال إجباريين، ومينفعش الزائر يكتب في أعمدة المحادثة (دي للسيرفر بس)
+create policy leads_insert on public.leads for insert to anon, authenticated with check (status = 'new' and note is null and value is null and source = 'form' and email is not null and phone is not null and chat_id is null and transcript is null and lead_status is null);
 create policy leads_read   on public.leads for select to authenticated using (public.has_role('owner', 'manager', 'sales'));
 create policy leads_update on public.leads for update to authenticated using (public.has_role('owner', 'manager', 'sales')) with check (public.has_role('owner', 'manager', 'sales'));
 create policy leads_delete on public.leads for delete to authenticated using (public.has_role('owner', 'manager'));
@@ -194,7 +220,7 @@ create policy log_read   on public.admin_log for select to authenticated using (
 -- ===================== صلاحيات الوصول (يدوي – بدون أي صلاحية تلقائية) =====================
 -- الزائر (anon): يقرأ المحتوى، ويضيف طلب تواصل أو طلب دورة بس.
 -- المدير (authenticated): الباقي، وقواعد RLS فوق بتحدد مين يعمل إيه.
-revoke all on public.admin_emails, public.site_data, public.leads, public.orders, public.visits, public.admin_log from anon, authenticated;
+revoke all on public.admin_emails, public.site_data, public.leads, public.orders, public.visits, public.admin_log, public.chat_rate from anon, authenticated;
 grant select on public.site_data to anon, authenticated;
 grant insert, update on public.site_data to authenticated;
 grant insert on public.leads, public.orders to anon, authenticated;

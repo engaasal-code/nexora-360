@@ -9,7 +9,7 @@
      افتح لوحة الإدارة ← الإعدادات ← "إعادة البيانات التجريبية".
    ===================================================================== */
 const STORE_KEY = 'nexora_demo_v2';
-let LANG = 'ar';
+let LANG = 'en';   // لغة الموقع الافتراضية: إنجليزي – الزائر يقدر يختار العربي من فوق
 const L = (ar, en) => (LANG === 'ar' ? ar : en);
 const T2 = (ar, en) => ({ ar, en });
 const tx = o => (o && typeof o === 'object') ? (o[LANG] || o.ar || o.en || '') : (o || '');
@@ -110,7 +110,11 @@ function seed() {
     settings: {
       email: 'eng.a.asal@gmail.com', whatsapp: '9665XXXXXXXX', phone: '',
       address: T2('المملكة العربية السعودية', 'Saudi Arabia'), hours: T2('الأحد – الخميس، 9 ص – 6 م', 'Sun – Thu, 9am – 6pm'),
-      social: { instagram: '', x: '', linkedin: '', tiktok: '', youtube: '', snapchat: '' },
+      social: { instagram: '', x: '', linkedin: '', tiktok: '', youtube: '', snapchat: '', facebook: '' },
+      waOn: true,         // زرار واتساب العائم
+      agentOn: false,     // المساعد الذكي (يتفعّل من الإدارة بعد إعداده – AGENT.md)
+      agentResponseTime: T2('24 ساعة', '24 hours'),
+      agentExtra: T2('', ''),
       monthGoal: 30, revenueGoal: 0, academyOn: true, ringSec: 1, bgAnim: true,
       currency: { code: 'SAR', ar: 'ر.س', en: 'SAR' },
     },

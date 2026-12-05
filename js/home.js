@@ -18,7 +18,8 @@ function homeDefaults() {
       btn: T2('ابدأ مشروعك', 'Start your project'), btn2: T2('استكشف الخدمات', 'Explore services'),
       pills: [T2('استراتيجية', 'Strategy'), T2('إبداع', 'Creativity'), T2('نمو', 'Growth')],
       visual: 'photos', // photos = صور متغيّرة | globe = الكرة المتحركة
-      slides: [{ img: U('1451187580459-43490279c0fa', 1400) }, { img: U('1552664730-d307ca884978', 1400) }, { img: U('1551288049-bebda4e38f71', 1400) }, { img: U('1556761175-b413da4baf72', 1400) }],
+      globeSlide: true,
+      slides: [{ anim: true, img: '' }, { img: U('1451187580459-43490279c0fa', 1400) }, { img: U('1552664730-d307ca884978', 1400) }, { img: U('1551288049-bebda4e38f71', 1400) }, { img: U('1556761175-b413da4baf72', 1400) }],
     },
     hub: { title: T2('منظومة واحدة… <em>ست وحدات</em> متخصصة', 'One hub, <em>six</em> specialist units'), sub: T2('كل اللي علامتك محتاجاه من أول سؤال لحد آخر نتيجة، تحت سقف واحد.', 'Everything your brand needs, from the first question to the last result, under one roof.') },
     method: { title: T2('منهجية <em>⁦360°⁩</em>', 'The <em>⁦360°⁩</em> method'), sub: T2('11 مرحلة بنمشي فيها مع كل عميل، من أبحاث السوق لحد خطة التنفيذ.', '11 stages we walk through with every client, from market research to the action plan.') },
@@ -68,6 +69,8 @@ function homeMerge(saved) {
   const known = HOME_SECTIONS.map(s => s[0]);
   out.order = (Array.isArray(saved.order) ? saved.order.filter(k => known.includes(k)) : []).concat(known.filter(k => !(saved.order || []).includes(k)));
   out.off = Array.isArray(saved.off) ? saved.off : [];
+  // اللوجو المتحرك بقى أول صورة في البانر (بيتضاف مرة واحدة للمحتوى المحفوظ قبل كده)
+  if (!out.hero.globeSlide) { out.hero.slides = [{ anim: true, img: '' }].concat((out.hero.slides || []).filter(x => !x.anim)); out.hero.globeSlide = true; }
   return out;
 }
 const H = () => D.home;
@@ -84,13 +87,21 @@ function siteHeader() {
     <div class="tools">${langBtn()}${themeBtn()}<button class="btn sm hide-s" onclick="goHome('contact')">${L('ابدأ مشروعك', 'Start a project')}</button>
     <button class="iconbtn menu-btn" onclick="APP.menu=!APP.menu;$('.nav').classList.toggle('open')" aria-label="${L('القائمة', 'Menu')}">${icon('menu')}</button></div></div></header>`;
 }
+// شريط التواصل والسوشيال في آخر الموقع
+function footStrip() {
+  const s = D.settings, pills = [];
+  if (waOk()) pills.push(`<a class="fpill" href="${waLink()}" target="_blank" rel="noopener">${bicon('whatsapp', 18)}<span>WhatsApp</span><b class="ltr">+${esc(waNum())}</b></a>`);
+  if (s.phone) pills.push(`<a class="fpill" href="tel:${esc(s.phone)}">${icon('phone', 18)}<b class="ltr">${esc(s.phone)}</b></a>`);
+  if (s.email) pills.push(`<a class="fpill" href="mailto:${esc(s.email)}">${icon('mail', 18)}<b class="ltr">${esc(s.email)}</b></a>`);
+  return `<div class="wrap fstrip">${pills.length ? `<div class="fpills">${pills.join('')}</div>` : ''}<div class="fsoc">${SOCIALS.map(([k, n]) => { const u = safeUrl(s.social[k]); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}" title="${n}" class="s-${k}">${bicon(k, 20)}</a>` : `<span class="off s-${k}" title="${n} – ${L('قريباً', 'coming soon')}" aria-label="${n}">${bicon(k, 20)}</span>`; }).join('')}</div></div>`;
+}
 function siteFooter() {
   const s = D.settings, soc = SOCIALS.filter(([k]) => safeUrl(s.social[k]));
   const about = pageBy('about');
   return `<footer class="ftr"><div class="wrap ftr-g">
     <div><div class="ftr-brand"><img src="${LOGO_MARK}" alt="" width="56" height="51"><div><b>NEXORA <i>360</i></b><small>Strategy • Creativity • Growth</small></div></div>
       <p class="muted">${esc(tx(about ? about.body : '').split('\n')[0]).slice(0, 220)}</p>
-      ${soc.length ? `<div class="soc">${soc.map(([k, n]) => `<a href="${esc(safeUrl(s.social[k]))}" target="_blank" rel="noopener" aria-label="${n}" title="${n}">${bicon(k)}</a>`).join('')}</div>` : ''}</div>
+</div>
     <div><h4>${L('الخدمات', 'Services')}</h4>${D.services.filter(x => x.on).map(x => `<a href="javascript:void 0" onclick="goHome('hub')">${esc(x.name)}</a>`).join('')}</div>
     <div><h4>${L('روابط', 'Links')}</h4>${D.pages.map(p => `<a href="#page-${esc(p.slug)}">${esc(tx(p.t))}</a>`).join('')}${clientsOn().length ? `<a href="#clients">${L('عملاؤنا', 'Our clients')}</a>` : ''}${D.settings.academyOn ? `<a href="javascript:void 0" onclick="goHome('academy')">${L('الأكاديمية', 'Academy')}</a>` : ''}</div>
     <div><h4>${L('تواصل معنا', 'Contact')}</h4>
@@ -99,16 +110,17 @@ function siteFooter() {
       ${s.phone ? `<a href="tel:${esc(s.phone)}">${icon('phone', 16)} <span class="ltr">${esc(s.phone)}</span></a>` : ''}
       ${tx(s.address) ? `<span>${icon('pin', 16)} ${esc(tx(s.address))}</span>` : ''}
       ${tx(s.hours) ? `<span>${icon('clock', 16)} ${esc(tx(s.hours))}</span>` : ''}</div>
-  </div><div class="wrap ftr-b"><span>© ${new Date().getFullYear()} NEXORA 360. ${L('جميع الحقوق محفوظة', 'All rights reserved')}.</span><span class="ltr">nexora-360.com</span></div></footer>
-  ${waOk() ? `<a class="wa-fab" href="${waLink()}" target="_blank" rel="noopener" aria-label="WhatsApp">${bicon('whatsapp', 26)}</a>` : ''}`;
+  </div>${footStrip()}<div class="wrap ftr-b"><span>© ${new Date().getFullYear()} NEXORA 360. ${L('جميع الحقوق محفوظة', 'All rights reserved')}.</span><span class="ltr">nexora-360.com</span></div></footer>
+  ${D.settings.waOn !== false && waOk() ? `<a class="wa-fab" href="${waLink()}" target="_blank" rel="noopener" aria-label="${L('كلمنا على واتساب', 'Chat with us on WhatsApp')}" title="WhatsApp"><span class="wa-ring"></span>${bicon('whatsapp', 30)}</a>` : ''}${typeof agentHTML === 'function' ? agentHTML() : ''}`;
 }
 
 /* ---------------- الأقسام ---------------- */
 const SEC = {
   hero() {
-    const h = H().hero, slides = (h.slides || []).filter(x => safeUrl(x.img)), photos = h.visual !== 'globe' && slides.length;
+    const h = H().hero, slides = (h.slides || []).filter(x => x.anim || safeUrl(x.img)), photos = h.visual !== 'globe' && slides.length;
+    let gl = 0;
     const art = photos
-      ? `<div class="hero-art photos"><div class="hero-frame">${slides.map((x, i) => `<div class="hs ${i === 0 ? 'on' : ''}">${pic(x.img, '', '', i === 0)}</div>`).join('')}<div class="hero-shade"></div></div>
+      ? `<div class="hero-art photos"><div class="hero-frame">${slides.map((x, i) => x.anim ? `<div class="hs globe-s ${i === 0 ? 'on' : ''}">${gl++ ? '' : '<canvas id="globe"></canvas>'}<img src="${LOGO_MARK}" alt="NEXORA 360" class="hero-logo"></div>` : `<div class="hs ${i === 0 ? 'on' : ''}">${pic(x.img, '', '', i === 0)}</div>`).join('')}<div class="hero-shade"></div></div>
          <div class="hero-badge"><img src="${LOGO_MARK}" alt="" width="54" height="49"><div><b>360°</b><span>${L('رؤية كاملة لعلامتك', 'A full view of your brand')}</span></div></div>
          ${slides.length > 1 ? `<div class="hero-dots">${slides.map((x, i) => `<button class="${i === 0 ? 'on' : ''}" onclick="heroGo(${i},1)" aria-label="${i + 1}"></button>`).join('')}</div>` : ''}</div>`
       : `<div class="hero-art" aria-hidden="true"><canvas id="globe"></canvas><img src="${LOGO_MARK}" alt="" class="hero-logo"></div>`;
@@ -380,6 +392,7 @@ function globeInit() {
 }
 function homeAfter() {
   bgInit();
+  if (typeof AG !== 'undefined' && AG.open) agPaint();
   if (APP.route === 'home') { globeInit(); heroInit(); mthInit(); acPaint(); }
   if (APP.pendingCourse) { const c = D.courses.find(x => x.id === APP.pendingCourse); APP.pendingCourse = null; setTimeout(() => { const m = $('#f_msg'), b = $('#f_budget'); if (m && c) { m.value = L('مهتم بـ: ', 'Interested in: ') + tx(c.t); } if (b) b.value = 'course'; }, 60); }
 }

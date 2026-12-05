@@ -83,7 +83,7 @@ async function mfaRemove(factorId) { const { error } = await sbc().auth.mfa.unen
 async function liveLoadPrivate() {
   const can = k => PERMS[k].includes(APP.admin.role), q = (t) => sbc().from(t).select('*').order('created_at', { ascending: false }).limit(3000);
   try {
-    if (can('leads')) { const r = await q('leads'); D.leads = (r.data || []).map(x => ({ id: x.id, at: x.created_at, name: x.name, company: x.company || '', email: x.email, phone: x.phone || '', service: x.service || '', budget: x.budget || '', msg: x.msg, status: x.status, note: x.note || '', value: +x.value || 0, lang: x.lang })); }
+    if (can('leads')) { const r = await q('leads'); D.leads = (r.data || []).map(x => ({ id: x.id, at: x.created_at, name: x.name, company: x.company || '', email: x.email, phone: x.phone || '', service: x.service || '', budget: x.budget || '', msg: x.msg, status: x.status, note: x.note || '', value: +x.value || 0, lang: x.lang, source: x.source || 'form', leadStatus: x.lead_status || '', transcript: x.transcript || null })); }
     if (can('orders')) { const r = await q('orders'); D.orders = (r.data || []).map(x => ({ id: x.id, at: x.created_at, courseId: x.course_id, course: x.course, amount: +x.amount || 0, name: x.name, email: x.email, phone: x.phone, method: x.method, status: x.status, note: x.note || '' })); }
     if (can('log')) { const r = await q('admin_log'); D.log = (r.data || []).map(x => ({ at: x.created_at, email: x.email, action: x.action, detail: x.detail || '' })); }
     if (can('staff')) { const r = await sbc().from('admin_emails').select('*').order('created_at'); D.admins = (r.data || []).map(x => ({ email: x.email, role: x.role, at: x.created_at })); }
