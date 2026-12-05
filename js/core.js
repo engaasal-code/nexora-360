@@ -108,7 +108,7 @@ function seed() {
   return {
     v: 1,
     settings: {
-      email: 'eng.a.asal@gmail.com', whatsapp: '9665XXXXXXXX', phone: '',
+      email: 'eng.a.asal@gmail.com', whatsapp: '966565785946', phone: '',
       address: T2('المملكة العربية السعودية', 'Saudi Arabia'), hours: T2('الأحد – الخميس، 9 ص – 6 م', 'Sun – Thu, 9am – 6pm'),
       social: { instagram: '', x: '', linkedin: '', tiktok: '', youtube: '', snapchat: '', facebook: '' },
       waOn: true,         // زرار واتساب العائم
@@ -191,6 +191,8 @@ function mergeDefaults(x) {
   ['services', 'steps', 'courses', 'pages', 'leads', 'clients', 'admins', 'payMethods', 'orders', 'log'].forEach(k => { if (!Array.isArray(x[k])) x[k] = s[k]; });
   x.settings = Object.assign({}, s.settings, x.settings || {});
   x.settings.social = Object.assign({}, s.settings.social, (x.settings || {}).social || {});
+  // الرقم الوهمي القديم بيتبدّل برقم الواتساب الحقيقي
+  if (!x.settings.whatsapp || /X/i.test(x.settings.whatsapp)) x.settings.whatsapp = s.settings.whatsapp;
   x.home = homeMerge(x.home);
   x.visits = x.visits || {};
   return x;

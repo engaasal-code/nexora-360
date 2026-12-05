@@ -1,7 +1,9 @@
 // =====================================================================
 //  NEXORA 360 – المساعد الذكي "Nexora Assistant" (Supabase Edge Function)
 //  ---------------------------------------------------------------------
-//  - مفتاح Claude محفوظ في أسرار Supabase (ANTHROPIC_API_KEY) ومش بيظهر للزائر أبداً.
+//  - مجاني: بيستخدم Gemini من Google (المستوى المجاني) وGroq كبديل مجاني لو Gemini وصل للحد.
+//    المفاتيح محفوظة في أسرار Supabase: GEMINI_API_KEY و/أو GROQ_API_KEY (و ANTHROPIC_API_KEY اختياري مدفوع).
+//    مفيش أي مفتاح بيظهر للزائر أبداً.
 //  - بيقرأ الخدمات والدورات وبيانات التواصل من محتوى الموقع (site_data) فالمعلومات دايماً محدّثة.
 //  - بيحفظ العميل المحتمل في جدول leads (المصدر: chat) عشان يظهر في لوحة الإدارة.
 //  - حماية: مسموح بس من دومين الموقع، حد أقصى للرسائل لكل زائر وللموقع كله، وحدود لطول الرسائل.
@@ -14,9 +16,11 @@ const ALLOWED_ORIGINS = [
   'https://www.nexora-360.com',
   'https://engaasal-code.github.io',
 ];
-const MODEL = Deno.env.get('ANTHROPIC_MODEL') || 'claude-haiku-5-5';
+const GEMINI_MODELS = (Deno.env.get('GEMINI_MODEL') || 'gemini-flash-latest,gemini-flash-lite-latest').split(',').map(s => s.trim()).filter(Boolean);
+const GROQ_MODEL = Deno.env.get('GROQ_MODEL') || 'llama-3.3-70b-versatile';
+const CLAUDE_MODEL = Deno.env.get('ANTHROPIC_MODEL') || 'claude-haiku-5-5';
 const PER_IP_PER_DAY = 80;        // أقصى رسائل لكل زائر في اليوم
-const SITE_PER_DAY = 3000;        // أقصى رسائل للموقع كله في اليوم (حماية التكلفة)
+const SITE_PER_DAY = 1500;        // أقصى رسائل للموقع كله في اليوم (عشان نفضل جوه الحد المجاني)
 const MAX_MESSAGES = 40;          // أقصى طول للمحادثة
 const MAX_CHARS = 1500;           // أقصى طول لرسالة الزائر
 
@@ -106,6 +110,47 @@ function extractLead(text: string) {
 const SERVICE_MAP: [RegExp, string][] = [[/research|بحث|أبحاث|ابحاث|دراسة/i, 'research'], [/strateg|استراتيج|خطة تسويق/i, 'marketing'], [/brand|content|هوية|محتوى|تصميم/i, 'creative'], [/ads|advert|campaign|media|إعلان|اعلان|حملات|ميديا/i, 'media'], [/consult|استشار|نمو/i, 'consulting'], [/train|course|academy|تدريب|دورة|دورات/i, 'academy']];
 const clip = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
 
+// ---------- مزوّدي الذكاء الاصطناعي (بالترتيب: Gemini مجاني ← Groq مجاني ← Claude مدفوع لو موجود) ----------
+type Msg = { role: 'user' | 'assistant'; content: string };
+async function callGemini(key: string, system: string, msgs: Msg[]) {
+  for (const model of GEMINI_MODELS) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+        generationConfig: { maxOutputTokens: 800, temperature: 0.6 },
+      }),
+    });
+    if (r.ok) { const j = await r.json(); const t = (j?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || '').join('').trim(); if (t) return t; }
+    else console.error('gemini', model, r.status, (await r.text()).slice(0, 300));
+  }
+  return '';
+}
+async function callGroq(key: string, system: string, msgs: Msg[]) {
+  const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+    body: JSON.stringify({ model: GROQ_MODEL, max_tokens: 800, temperature: 0.6, messages: [{ role: 'system', content: system }, ...msgs] }),
+  });
+  if (!r.ok) { console.error('groq', r.status, (await r.text()).slice(0, 300)); return ''; }
+  const j = await r.json(); return String(j?.choices?.[0]?.message?.content || '').trim();
+}
+async function callClaude(key: string, system: string, msgs: Msg[]) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({ model: CLAUDE_MODEL, max_tokens: 700, system, messages: msgs }),
+  });
+  if (!r.ok) { console.error('anthropic', r.status, (await r.text()).slice(0, 300)); return ''; }
+  const j = await r.json(); return (j?.content || []).filter((c: any) => c.type === 'text').map((c: any) => c.text).join('\n').trim();
+}
+async function callAI(system: string, msgs: Msg[]) {
+  const gem = Deno.env.get('GEMINI_API_KEY'), groq = Deno.env.get('GROQ_API_KEY'), claude = Deno.env.get('ANTHROPIC_API_KEY');
+  if (gem) { const t = await callGemini(gem, system, msgs); if (t) return t; }
+  if (groq) { const t = await callGroq(groq, system, msgs); if (t) return t; }
+  if (claude) { const t = await callClaude(claude, system, msgs); if (t) return t; }
+  return '';
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get('origin') || '';
   const okOrigin = ALLOWED_ORIGINS.includes(origin);
@@ -114,9 +159,8 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST' || !okOrigin) return json({ error: 'forbidden' }, 403);
 
-  const key = Deno.env.get('ANTHROPIC_API_KEY');
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
-  if (!key) return json({ error: 'not_configured' }, 503);
+  if (!Deno.env.get('GEMINI_API_KEY') && !Deno.env.get('GROQ_API_KEY') && !Deno.env.get('ANTHROPIC_API_KEY')) return json({ error: 'not_configured' }, 503);
 
   let body: any; try { body = await req.json(); } catch (_) { return json({ error: 'bad_request' }, 400); }
   const chatId = clip(body?.chatId, 64).replace(/[^\w-]/g, '');
@@ -138,15 +182,9 @@ Deno.serve(async (req) => {
   const h = Array.isArray(hit) ? hit[0] : hit;
   if (h && (h.ip_count > PER_IP_PER_DAY || h.day_total > SITE_PER_DAY)) return json({ error: 'limit', reason: 'rate' }, 429);
 
-  // Claude
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 700, system: buildPrompt(site), messages: clean }),
-  });
-  if (!r.ok) { console.error('anthropic', r.status, await r.text()); return json({ error: 'ai_error' }, 502); }
-  const out = await r.json();
-  const text = (out?.content || []).filter((c: any) => c.type === 'text').map((c: any) => c.text).join('\n');
+  // الذكاء الاصطناعي (مجاني: Gemini ثم Groq)
+  const text = await callAI(buildPrompt(site), clean);
+  if (!text) return json({ error: 'ai_busy' }, 503);
   const { reply, lead } = extractLead(text);
 
   // حفظ العميل المحتمل (لو فيه وسيلة تواصل)
