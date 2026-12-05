@@ -66,7 +66,7 @@ const SOCIALS = [['facebook', 'Facebook'], ['instagram', 'Instagram'], ['x', 'X'
              #clients     صفحة العملاء
              #page-about  صفحة تعريفية (about / privacy / terms) */
 const APP = { route: 'home', param: '', view: 'overview', menu: false, admin: null };
-const PREF_KEY = 'nexora_prefs_v1';
+const PREF_KEY = 'nexora_prefs_v2';  // v2: الكل يبدأ بالإنجليزي
 function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify({ lang: LANG })); } catch (e) {} }
 function loadPrefs() { try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); if (p.lang === 'en' || p.lang === 'ar') LANG = p.lang; } catch (e) {} }
 function onHash() {
