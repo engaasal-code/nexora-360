@@ -127,7 +127,7 @@ const ADM_VIEWS = () => [
   { grp: L('المبيعات', 'Sales') }, { v: 'leads', i: 'inbox', t: L('طلبات التواصل', 'Leads'), p: 'leads', b: D.leads.filter(l => l.status === 'new').length || '' },
   { v: 'orders', i: 'cap', t: L('طلبات الدورات والمدفوعات', 'Course orders & payments'), p: 'orders', b: (D.orders || []).filter(o => o.status === 'pending').length || '' },
   { v: 'svcOrders', i: 'search', t: L('طلبات فحص المواقع', 'Website check orders'), p: 'svcOrders', b: CA.orders.filter(o => ['pending', 'paid'].includes(o.status)).length || '' },
-  { v: 'invoices', i: 'receipt', t: L('الفواتير', 'Invoices'), p: 'invoices' }, { v: 'wallets', i: 'wallet', t: L('العملاء والمحافظ', 'Customers & wallets'), p: 'wallets' },
+  { v: 'walletInv', i: 'wallet', t: L('المحفظة والفواتير', 'Wallet & invoices'), p: 'invoices' },
   { v: 'finance', i: 'trend', t: L('المالية', 'Finance'), p: 'finance' }, { v: 'clients', i: 'users', t: L('العملاء', 'Clients'), p: 'clients' },
   { grp: L('المحتوى', 'Content') }, { v: 'courses', i: 'book', t: L('الأكاديمية والدورات', 'Academy & courses'), p: 'content' },
   { v: 'services', i: 'layers', t: L('الخدمات (الوحدات الست)', 'Services (six units)'), p: 'content' }, { v: 'svcSetup', i: 'search', t: L('خدمة فحص المواقع والأسعار', 'Website check & prices'), p: 'svcSetup' }, { v: 'method', i: 'target', t: L('منهجية 360°', '360° method'), p: 'content' },
@@ -139,7 +139,7 @@ const ADM_VIEWS = () => [
 function adminShell() {
   const all = ADM_VIEWS(), items = all.filter(i => i.grp || can(i.p)), clean = items.filter((it, i) => !(it.grp && (!items[i + 1] || items[i + 1].grp)));
   const cur = clean.find(i => i.v === APP.view) || clean.find(i => i.v);
-  const V = { overview: AD_overview, leads: AD_leads, orders: AD_orders, finance: AD_finance, svcOrders: AD_svcOrders, invoices: AD_invoices, wallets: AD_wallets, svcSetup: AD_svcSetup, clients: AD_clients, courses: AD_courses, services: AD_services, method: AD_method, home: AD_home, pages: AD_pages, contact: AD_contact, payments: AD_payments, agent: AD_agent, staff: AD_staff, security: AD_security, log: AD_log, settings: AD_settings };
+  const V = { overview: AD_overview, leads: AD_leads, orders: AD_orders, finance: AD_finance, svcOrders: AD_svcOrders, walletInv: AD_walletInv, svcSetup: AD_svcSetup, clients: AD_clients, courses: AD_courses, services: AD_services, method: AD_method, home: AD_home, pages: AD_pages, contact: AD_contact, payments: AD_payments, agent: AD_agent, staff: AD_staff, security: AD_security, log: AD_log, settings: AD_settings };
   return `<div class="adm ${APP.menu ? 'side-open' : ''}"><aside class="side"><div class="side-h">${brandHTML("location.hash=''")}</div>
     <div class="me"><span class="av">${esc(APP.admin.email[0].toUpperCase())}</span><div><b class="ltr">${esc(APP.admin.email)}</b><small>${roleName(APP.admin.role)}</small></div></div>
     <div class="visit"><a class="visit-btn" href="${esc(backTo())}" target="_blank" rel="noopener">${icon('globe', 18)}<span>${L('زيارة الموقع', 'Visit website')}</span>${icon('arrow', 16, 'flip')}</a><button class="visit-share" onclick="shareSite()" aria-label="${L('مشاركة لينك الموقع', 'Share site link')}" title="${L('مشاركة لينك الموقع', 'Share site link')}">${icon('share', 18)}</button></div>

@@ -1,14 +1,13 @@
 /* =====================================================================
    لوحة الإدارة: خدمة فحص المواقع
    - "طلبات الفحص"       (المالك / المدير / المبيعات)
-   - "العملاء والمحافظ"   (المالك / المدير)
-   - "الفواتير"          عرض الكل، وإصدار فاتورة لأي خدمة (الإصدار للمالك / المدير)
+   - "المحفظة والفواتير"  تبويب المحفظة (المالك / المدير)، وتبويب الفواتير: عرض الكل، وإصدار فاتورة لأي خدمة (الإصدار للمالك / المدير)
    - "خدمة فحص المواقع"   الأسعار والنصوص والولاء وبيانات الفاتورة (المالك / المدير)
    كل عمليات الفلوس بتتم من دوال السيرفر في supabase/checks.sql
    ===================================================================== */
 Object.assign(PERMS, { svcOrders: ['owner', 'manager', 'sales'], wallets: ['owner', 'manager'], svcSetup: ['owner', 'manager'], invoices: ['owner', 'manager', 'sales'] });
-Object.assign(PERM_NAMES, { svcOrders: ['طلبات فحص المواقع', 'Website check orders'], wallets: ['العملاء والمحافظ', 'Customers & wallets'], invoices: ['عرض الفواتير (الإصدار للمالك والمدير)', 'View invoices (owner & manager issue them)'], svcSetup: ['أسعار وإعدادات خدمة الفحص', 'Check service prices & setup'] });
-const CA = { orders: [], notes: {}, invoices: [], customers: [], err: '', st: 'all', q: '', cq: '', sel: new Set(), file: null, key: '' };
+Object.assign(PERM_NAMES, { svcOrders: ['طلبات فحص المواقع', 'Website check orders'], wallets: ['المحفظة وإصدار الفواتير', 'Wallets & issuing invoices'], invoices: ['عرض الفواتير', 'View invoices'], svcSetup: ['أسعار وإعدادات خدمة الفحص', 'Check service prices & setup'] });
+const CA = { orders: [], notes: {}, invoices: [], customers: [], err: '', st: 'all', q: '', cq: '', sel: new Set(), file: null, key: '', tab: 'wallet' };
 const caPaid = o => ['paid', 'in_progress', 'delivered', 'completed'].includes(o.status);
 async function caLoad() {
   CA.err = '';
@@ -64,7 +63,13 @@ async function caSend(o, st, r) {
   closeModal(); await caLoad(); render(); toast(L('اتحفظ ✓', 'Saved ✓'), 'ok'); return true;
 }
 
-/* ---------------- العملاء والمحافظ ---------------- */
+/* ---------------- المحفظة والفواتير (تبويبين) ---------------- */
+function AD_walletInv() {
+  if (!can('invoices')) return noAccess();
+  const tab = can('wallets') ? CA.tab : 'invoices';   // المبيعات بتشوف الفواتير بس
+  return (can('wallets') ? `<nav class="ck-tabs" aria-label="${L('المحفظة والفواتير', 'Wallet & invoices')}">${[['wallet', 'wallet', L('المحفظة', 'Wallet')], ['invoices', 'receipt', L('الفواتير', 'Invoices')]].map(([k, i, t]) => `<button type="button" ${k === tab ? 'aria-current="page"' : ''} onclick="CA.tab='${k}';render()">${icon(i, 18)}<span>${t}</span></button>`).join('')}</nav>` : '') + (tab === 'wallet' ? AD_wallets() : AD_invoices());
+}
+/* ---------------- محافظ العملاء ---------------- */
 const caCust = () => { const q = CA.cq.toLowerCase(); return CA.customers.filter(c => !q || [c.name, c.email, c.phone].join(' ').toLowerCase().includes(q)); };
 function AD_wallets() {
   if (!can('wallets')) return noAccess();
@@ -131,7 +136,7 @@ async function ivSave() {
   $('#iv_ok').disabled = true; er.textContent = '';
   const { data, error } = await sbc().rpc('admin_invoice_create', { p_customer: IV.cust || null, p_name: IV.name, p_email: IV.email, p_phone: IV.phone, p_items: IV.items.map(i => ({ t: i.t.trim(), qty: +i.qty, price_h: toH(i.price) })), p_note: IV.note, p_wallet_h: toH(IV.wallet), p_paid_h: toH(IV.paid), p_method: IV.method, p_paid_on: IV.on || null, p_key: IV.key });
   if (error) { console.error(error); er.textContent = caMsg(error); $('#iv_ok').disabled = false; return; }
-  closeModal(); await caLoad(); render(); toast(L('صدرت الفاتورة ✓', 'Invoice issued ✓'), 'ok'); ivView(data);
+  closeModal(); await caLoad(); render(); CA.tab = 'invoices'; render(); toast(L('صدرت الفاتورة ✓', 'Invoice issued ✓'), 'ok'); ivView(data);
 }
 function ivView(id) {
   const x = CA.invoices.find(i => i.id === id); if (!x) return; CA.key = newKey();
