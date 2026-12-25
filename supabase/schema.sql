@@ -4,7 +4,7 @@
 --  (آمن تشغّله تاني لو عدّلت حاجة – كل الأوامر بتتأكد قبل ما تعمل)
 --
 --  طبقات الحماية هنا:
---   1) مفيش أي حد يقدر يعمل حساب غير لو إيميله مضاف في admin_emails (المالك بس يضيف).
+--   1) صلاحيات الإدارة بس لإيميل مضاف في admin_emails (المالك بس يضيف). حساب العميل بيشوف بياناته هو بس.
 --   2) كل جدول عليه RLS: الزائر يقدر يضيف طلب بس، ومايقدرش يقرأ أو يعدّل أي حاجة.
 --   3) كل دور ليه صلاحيات محددة (مالك / مدير / مبيعات / محرر) متطبقة هنا مش في الشاشة بس.
 --   4) لو المدير فعّل التحقق بخطوتين، قاعدة البيانات بترفض أي طلب منه من غير الكود.
@@ -46,17 +46,9 @@ returns boolean language sql stable security definer set search_path = public as
 $$;
 grant execute on function public.admin_role(), public.my_admin(), public.has_role(text[]) to anon, authenticated;
 
--- منع التسجيل لأي إيميل مش مضاف كمدير (حتى لو حد حاول يعمل حساب من برّه الموقع)
-create or replace function public.only_listed_admins()
-returns trigger language plpgsql security definer set search_path = public as $$
-begin
-  if not exists (select 1 from public.admin_emails where email = lower(new.email)) then
-    raise exception 'Signup not allowed';
-  end if;
-  return new;
-end $$;
+-- التسجيل مفتوح للعملاء (خدمة فحص المواقع – شوف checks.sql). حساب العميل مالوش أي صلاحية إدارة:
+-- admin_role() بترجّع دور بس لو الإيميل مضاف في admin_emails ومتأكد.
 drop trigger if exists only_listed_admins on auth.users;
-create trigger only_listed_admins before insert on auth.users for each row execute function public.only_listed_admins();
 
 -- ===================== 2) محتوى الموقع =====================
 create table if not exists public.site_data (

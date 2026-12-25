@@ -64,6 +64,7 @@ const SOCIALS = [['facebook', 'Facebook'], ['instagram', 'Instagram'], ['x', 'X'
              #admin       لوحة الإدارة
              #course-ID   صفحة دورة
              #clients     صفحة العملاء
+             #check       خدمة فحص المواقع، و #account حساب العميل (شوف js/check.js)
              #page-about  صفحة تعريفية (about / privacy / terms) */
 const APP = { route: 'home', param: '', view: 'overview', menu: false, admin: null };
 const PREF_KEY = 'nexora_prefs_v2';  // v2: الكل يبدأ بالإنجليزي
@@ -73,6 +74,11 @@ function onHash() {
   const h = decodeURIComponent((location.hash || '').slice(1));
   const prev = APP.route + APP.param;
   if (h === 'admin') { APP.route = 'admin'; APP.param = ''; }
+  else if (CK_LINK && (h === '' || /(^|&)(access_token|error|type)=/.test(h))) { APP.route = 'account'; APP.param = ''; return render(); }
+  else if (h === 'check') { APP.route = 'check'; APP.param = ''; }
+  else if (h === 'account' || h.startsWith('account-')) { APP.route = 'account'; APP.param = h.slice(8); }
+  else if (h.startsWith('order-')) { APP.route = 'order'; APP.param = h.slice(6); }
+  else if (h.startsWith('invoice-')) { APP.route = 'invoice'; APP.param = h.slice(8); }
   else if (h === 'clients') { APP.route = 'clients'; APP.param = ''; }
   else if (/(^|&)(access_token|error_description|type)=/.test(h)) { APP.route = 'admin'; APP.param = ''; return render(); }
   else if (h.startsWith('course-')) { APP.route = 'course'; APP.param = h.slice(7); }

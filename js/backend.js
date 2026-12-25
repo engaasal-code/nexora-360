@@ -24,10 +24,13 @@ async function liveLoadSite() {
 }
 async function liveBoot() {
   D = mergeDefaults({ leads: [], orders: [], log: [], admins: [], visits: {} });
-  sbc().auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { APP.recovery = true; APP.route = 'admin'; if (LIVE.ready) render(); } });
+  sbc().auth.onAuthStateChange((ev, s) => { const u = (s && s.user) || null; if (!u || !APP.user || u.id !== APP.user.id) ckClear(); APP.user = u;
+    if (ev === 'PASSWORD_RECOVERY' && CK_LINK) { CK.mode = 'recover'; if (LIVE.ready) render(); }
+    else if (ev === 'PASSWORD_RECOVERY') { APP.recovery = true; APP.route = 'admin'; if (LIVE.ready) render(); } });
   await liveLoadSite();
   const { data: { session } } = await sbc().auth.getSession();
-  if (session) await liveResolveAdmin(session.user);
+  if (session) { APP.user = session.user; await liveResolveAdmin(session.user); }
+  ckLinkDone();
   LIVE.ready = true;
 }
 // بيحدد هل المستخدم الحالي مدير، ودوره، ومحتاج يدخل كود التحقق بخطوتين ولا لأ
@@ -67,7 +70,7 @@ async function liveSignUp(email, password) {
 // استعادة كلمة المرور: الرابط بيتبعت لإيميل المالك بس (OWNER_EMAIL في js/config.js)
 async function liveReset() { const { error } = await sbc().auth.resetPasswordForEmail(OWNER_EMAIL, { redirectTo: backTo() }); return !error; }
 async function liveUpdatePassword(pw) { const { error } = await sbc().auth.updateUser({ password: pw, data: { pw_set: true } }); if (error) return error.message; if (APP.admin) APP.admin.mustChange = false; return ''; }
-async function liveSignOut() { try { await sbc().auth.signOut(); } catch (e) {} ['leads', 'orders', 'log', 'admins'].forEach(k => D[k] = []); D.visits = {}; }
+async function liveSignOut() { try { await sbc().auth.signOut(); } catch (e) {} ['leads', 'orders', 'log', 'admins'].forEach(k => D[k] = []); D.visits = {}; APP.user = null; ckClear(); caClear(); }
 
 /* ---------- التحقق بخطوتين (تطبيق Google Authenticator / Microsoft Authenticator) ---------- */
 async function mfaFactors() { const { data } = await sbc().auth.mfa.listFactors(); return (data && data.totp) || []; }
@@ -85,6 +88,7 @@ async function liveLoadPrivate() {
   try {
     if (can('leads')) { const r = await q('leads'); D.leads = (r.data || []).map(x => ({ id: x.id, at: x.created_at, name: x.name, company: x.company || '', email: x.email, phone: x.phone || '', service: x.service || '', budget: x.budget || '', msg: x.msg, status: x.status, note: x.note || '', value: +x.value || 0, lang: x.lang, source: x.source || 'form', leadStatus: x.lead_status || '', transcript: x.transcript || null })); }
     if (can('orders')) { const r = await q('orders'); D.orders = (r.data || []).map(x => ({ id: x.id, at: x.created_at, courseId: x.course_id, course: x.course, amount: +x.amount || 0, name: x.name, email: x.email, phone: x.phone, method: x.method, status: x.status, note: x.note || '' })); }
+    if (can('svcOrders')) await caLoad();
     if (can('log')) { const r = await q('admin_log'); D.log = (r.data || []).map(x => ({ at: x.created_at, email: x.email, action: x.action, detail: x.detail || '' })); }
     if (can('staff')) { const r = await sbc().from('admin_emails').select('*').order('created_at'); D.admins = (r.data || []).map(x => ({ email: x.email, role: x.role, at: x.created_at })); }
     const since = new Date(); since.setDate(since.getDate() - 400);

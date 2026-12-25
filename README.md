@@ -18,6 +18,8 @@
 | `SETUP.md` | تشغيل النسخة الحقيقية (Supabase) والحماية |
 | `AGENT.md` | تشغيل المساعد الذكي (Nexora Assistant) |
 | `supabase/schema.sql` | قاعدة البيانات كاملة + قواعد الأمان (لمشروع جديد) |
+| `supabase/checks.sql` | خدمة فحص المواقع: الطلبات، المحفظة، الفواتير (الخطوات في SETUP.md) |
+| `js/check.js` · `js/check-admin.js` | صفحة الخدمة وحساب العميل · شاشاتها في لوحة الإدارة |
 | `supabase/agent.sql` | تحديث قاعدة البيانات للمساعد الذكي (للمشروع الحالي) |
 | `supabase/functions/nexora-agent/index.ts` | كود المساعد الذكي على السيرفر + البرومبت |
 

@@ -4,7 +4,7 @@
    البيانات في D.home (ولو فيه حاجة ناقصة بتتكمّل من homeDefaults)
    ===================================================================== */
 const HOME_SECTIONS = [
-  ['hero', 'البانر الرئيسي', 'Hero'], ['hub', 'الوحدات الست (الخدمات)', 'The six units (services)'], ['method', 'منهجية ⁦360°⁩', '⁦360°⁩ method'],
+  ['hero', 'البانر الرئيسي', 'Hero'], ['hub', 'الوحدات الست (الخدمات)', 'The six units (services)'], ['check', 'فحص المواقع والمتاجر', 'Website check'], ['method', 'منهجية ⁦360°⁩', '⁦360°⁩ method'],
   ['why', 'ليه NEXORA 360', 'Why NEXORA 360'], ['clients', 'عملاؤنا', 'Our clients'], ['academy', 'الأكاديمية (الدورات)', 'Academy (courses)'], ['markets', 'القطاعات اللي بنخدمها', 'Sectors we serve'],
   ['faq', 'الأسئلة الشائعة', 'FAQ'], ['cta', 'دعوة للتواصل', 'Call to action'], ['contact', 'نموذج التواصل', 'Contact form'],
 ];
@@ -22,6 +22,7 @@ function homeDefaults() {
       slides: [{ anim: true, img: '' }, { img: U('1451187580459-43490279c0fa', 1400) }, { img: U('1552664730-d307ca884978', 1400) }, { img: U('1551288049-bebda4e38f71', 1400) }, { img: U('1556761175-b413da4baf72', 1400) }],
     },
     hub: { title: T2('منظومة واحدة… <em>ست وحدات</em> متخصصة', 'One hub, <em>six</em> specialist units'), sub: T2('كل اللي علامتك محتاجاه من أول سؤال لحد آخر نتيجة، تحت سقف واحد.', 'Everything your brand needs, from the first question to the last result, under one roof.') },
+    check: { title: T2('افحص موقعك <em>قبل ما تصرف على إعلان</em>', 'Check your website <em>before you spend on ads</em>'), sub: T2('خدمة بدفعة واحدة: فريقنا يفحص موقعك أو متجرك ويسلّمك المشاكل والإصلاحات وخطة العمل.', 'A one-time service: our team checks your website or store and gives you the problems, the fixes and an action plan.'), btn: T2('اطلب الفحص', 'Order a check') },
     method: { title: T2('منهجية <em>⁦360°⁩</em>', 'The <em>⁦360°⁩</em> method'), sub: T2('11 مرحلة بنمشي فيها مع كل عميل، من أبحاث السوق لحد خطة التنفيذ.', '11 stages we walk through with every client, from market research to the action plan.') },
     why: {
       title: T2('ليه <em>NEXORA 360</em>؟', 'Why <em>NEXORA 360</em>?'), sub: T2('السوق مقسوم بين وكالات إبداع وشركات أبحاث – إحنا بنجمع الاتنين.', 'The market is split between creative agencies and research firms – we bring both together.'),
@@ -67,7 +68,9 @@ function homeMerge(saved) {
   const out = Object.assign({}, d, saved);
   Object.keys(d).forEach(k => { if (d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) out[k] = Object.assign({}, d[k], saved[k] || {}); });
   const known = HOME_SECTIONS.map(s => s[0]);
-  out.order = (Array.isArray(saved.order) ? saved.order.filter(k => known.includes(k)) : []).concat(known.filter(k => !(saved.order || []).includes(k)));
+  out.order = Array.isArray(saved.order) ? saved.order.filter(k => known.includes(k)) : [];
+  // أي قسم جديد بيتحط بعد القسم اللي قبله في الترتيب الافتراضي (مش في آخر الصفحة)
+  known.forEach((k, i) => { if (!out.order.includes(k)) out.order.splice(i ? out.order.indexOf(known[i - 1]) + 1 : 0, 0, k); });
   out.off = Array.isArray(saved.off) ? saved.off : [];
   // اللوجو المتحرك بقى أول صورة في البانر (بيتضاف مرة واحدة للمحتوى المحفوظ قبل كده)
   if (!out.hero.globeSlide) { out.hero.slides = [{ anim: true, img: '' }].concat((out.hero.slides || []).filter(x => !x.anim)); out.hero.globeSlide = true; }
@@ -80,11 +83,11 @@ const pic = (src, alt = '', cls = '', eager) => { const u = safeUrl(src); return
 
 /* ---------------- الهيدر والفوتر ---------------- */
 function siteHeader() {
-  const nav = [['hub', L('الخدمات', 'Services')], ['method', L('المنهجية', 'Method')], ['academy', L('الأكاديمية', 'Academy')], ['clients', L('عملاؤنا', 'Clients')], ['why', L('ليه إحنا', 'Why us')], ['contact', L('تواصل', 'Contact')]]
-    .filter(([k]) => !H().off.includes(k) && (k !== 'academy' || D.settings.academyOn) && (k !== 'clients' || clientsOn().length));
+  const nav = [['hub', L('الخدمات', 'Services')], ['check', L('فحص المواقع', 'Website check')], ['method', L('المنهجية', 'Method')], ['academy', L('الأكاديمية', 'Academy')], ['clients', L('عملاؤنا', 'Clients')], ['why', L('ليه إحنا', 'Why us')], ['contact', L('تواصل', 'Contact')]]
+    .filter(([k]) => !H().off.includes(k) && (k !== 'academy' || D.settings.academyOn) && (k !== 'clients' || clientsOn().length) && (k !== 'check' || ckOn()));
   return `<header class="hdr"><div class="hdr-in">${brandHTML()}
-    <nav class="nav ${APP.menu ? 'open' : ''}" aria-label="${L('القائمة', 'Menu')}">${nav.map(([k, t]) => k === 'clients' ? `<a href="#clients">${t}</a>` : `<a href="javascript:void 0" onclick="goHome('${k}')">${t}</a>`).join('')}</nav>
-    <div class="tools">${langBtn()}${themeBtn()}<button class="btn sm hide-s" onclick="goHome('contact')">${L('ابدأ مشروعك', 'Start a project')}</button>
+    <nav class="nav ${APP.menu ? 'open' : ''}" aria-label="${L('القائمة', 'Menu')}">${nav.map(([k, t]) => k === 'clients' || k === 'check' ? `<a href="#${k}">${t}</a>` : `<a href="javascript:void 0" onclick="goHome('${k}')">${t}</a>`).join('')}${ckDb() ? `<a class="show-s" href="#account">${L('حسابي', 'My account')}</a>` : ''}</nav>
+    <div class="tools">${ckDb() ? `<a class="iconbtn hide-s" href="#account" aria-label="${L('حسابي', 'My account')}" title="${L('حسابي', 'My account')}">${icon('user')}</a>` : ''}${langBtn()}${themeBtn()}<button class="btn sm hide-s" onclick="goHome('contact')">${L('ابدأ مشروعك', 'Start a project')}</button>
     <button class="iconbtn menu-btn" onclick="APP.menu=!APP.menu;$('.nav').classList.toggle('open')" aria-label="${L('القائمة', 'Menu')}">${icon('menu')}</button></div></div></header>`;
 }
 // شريط التواصل والسوشيال في آخر الموقع
@@ -102,7 +105,7 @@ function siteFooter() {
     <div><div class="ftr-brand"><img src="${LOGO_MARK}" alt="" width="56" height="51"><div><b>NEXORA <i>360</i></b><small>Strategy • Creativity • Growth</small></div></div>
       <p class="muted">${esc(tx(about ? about.body : '').split('\n')[0]).slice(0, 220)}</p>
 </div>
-    <div><h4>${L('الخدمات', 'Services')}</h4>${D.services.filter(x => x.on).map(x => `<a href="javascript:void 0" onclick="goHome('hub')">${esc(x.name)}</a>`).join('')}</div>
+    <div><h4>${L('الخدمات', 'Services')}</h4>${D.services.filter(x => x.on).map(x => `<a href="javascript:void 0" onclick="goHome('hub')">${esc(x.name)}</a>`).join('')}${ckOn() ? `<a href="#check">${L('فحص المواقع والمتاجر', 'Website check')}</a>` : ''}</div>
     <div><h4>${L('روابط', 'Links')}</h4>${D.pages.map(p => `<a href="#page-${esc(p.slug)}">${esc(tx(p.t))}</a>`).join('')}${clientsOn().length ? `<a href="#clients">${L('عملاؤنا', 'Our clients')}</a>` : ''}${D.settings.academyOn ? `<a href="javascript:void 0" onclick="goHome('academy')">${L('الأكاديمية', 'Academy')}</a>` : ''}</div>
     <div><h4>${L('تواصل معنا', 'Contact')}</h4>
       ${s.email ? `<a href="mailto:${esc(s.email)}">${icon('mail', 16)} <span class="ltr">${esc(s.email)}</span></a>` : ''}

@@ -130,6 +130,8 @@ function seed() {
     log: [],
     leads: seedLeads(),
     visits: {},
+    plans: seedPlans(),
+    check: seedCheck(),
   };
 }
 /* ---------------- طرق الدفع (للدورات) ---------------- */
@@ -195,6 +197,7 @@ function mergeDefaults(x) {
   if (!x.settings.whatsapp || /X/i.test(x.settings.whatsapp)) x.settings.whatsapp = s.settings.whatsapp;
   x.home = homeMerge(x.home);
   x.visits = x.visits || {};
+  ckMerge(x);
   return x;
 }
 /* ---------------- العملاء ----------------
