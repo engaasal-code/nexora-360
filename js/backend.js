@@ -144,10 +144,26 @@ function logAction(action, detail) {
 }
 
 /* ---------- رفع الصور ---------- */
+// GIF أو WebP متحركة؟ دي بتترفع زي ما هي، لأن التصغير بيوقف الحركة
+async function isAnimated(file) {
+  const b = new Uint8Array(await file.slice(0, 32).arrayBuffer()), s = String.fromCharCode(...b);
+  return s.startsWith('GIF8') || (s.slice(0, 4) === 'RIFF' && s.slice(8, 16) === 'WEBPVP8X' && !!(b[20] & 2));
+}
+async function uploadRaw(file) {
+  const gif = String.fromCharCode(...new Uint8Array(await file.slice(0, 4).arrayBuffer())) === 'GIF8', type = gif ? 'image/gif' : 'image/webp';
+  if (!IS_LIVE) return new Promise((ok, no) => { const r = new FileReader(); r.onerror = no; r.onload = () => ok(r.result); r.readAsDataURL(new Blob([file], { type })); });
+  const name = new Date().toISOString().slice(0, 7) + '/' + uid('m') + (gif ? '.gif' : '.webp');
+  const { error } = await sbc().storage.from('media').upload(name, new Blob([file], { type }), { contentType: type, upsert: false, cacheControl: '31536000' });
+  if (error) throw error;
+  return sbc().storage.from('media').getPublicUrl(name).data.publicUrl;
+}
+const uploadErr = e => /mime/i.test((e && e.message) || '') ? L('رفع GIF لسه مش مفعّل: شغّل ملف supabase/gif.sql مرة واحدة في Supabase ← SQL Editor', 'GIF upload is not enabled yet: run supabase/gif.sql once in Supabase → SQL Editor') : /size|large/i.test((e && e.message) || '') ? L('الصورة أكبر من الحد المسموح – صغّرها وجرّب تاني', 'The image is over the size limit – make it smaller and retry') : L('مقدرناش نرفع الصورة', 'Upload failed');
 async function uploadMedia(file, maxW = 1600, maxH = 1200) {
+  if (await isAnimated(file)) return uploadRaw(file);
   const url = await fileToDataURL(file, maxW, maxH, 0.82);
   if (!IS_LIVE) return url;
-  const blob = await (await fetch(url)).blob(), ext = blob.type.includes('webp') ? 'webp' : 'jpg';
+  const [head, b64] = url.split(','), blob = new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: head.slice(5, head.indexOf(';')) }),  // من غير fetch عشان سياسة الأمان بتمنعه
+    ext = blob.type.includes('webp') ? 'webp' : 'jpg';
   const name = new Date().toISOString().slice(0, 7) + '/' + uid('m') + '.' + ext;
   const { error } = await sbc().storage.from('media').upload(name, blob, { contentType: blob.type, upsert: false, cacheControl: '31536000' });
   if (error) throw error;

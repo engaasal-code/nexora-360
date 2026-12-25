@@ -594,3 +594,6 @@ drop policy if exists reports_read on storage.objects;
 create policy reports_insert on storage.objects for insert to authenticated with check (bucket_id = 'reports' and public.has_role('owner', 'manager', 'sales'));
 create policy reports_read on storage.objects for select to authenticated using (bucket_id = 'reports' and (public.has_role('owner', 'manager', 'sales')
   or exists (select 1 from public.service_orders o where o.report_file = storage.objects.name and o.customer_id = auth.uid() and o.status in ('delivered', 'completed'))));
+
+-- ===================== 9) السماح برفع GIF في صور الموقع =====================
+update storage.buckets set file_size_limit = 10485760, allowed_mime_types = array['image/webp', 'image/jpeg', 'image/png', 'image/gif'] where id = 'media';

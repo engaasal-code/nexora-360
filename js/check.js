@@ -26,6 +26,14 @@ function seedPlans() {
     d: T2('فحص كامل لموقع واحد وتقرير جاهز للتنفيذ.', 'A complete check of one website, with a report ready to act on.'),
     inc: [T2('فحص المجالات العشرة كلها', 'All ten areas checked'), T2('مقارنة بمنافسين حقيقيين', 'Comparison with real competitors'), T2('نصوص وإصلاحات جاهزة للنسخ', 'Copy and fixes ready to paste'), T2('خطة حملة إعلانية لقناة واحدة', 'Campaign plan for one ad channel'), T2('خطة عمل مرتبة بالأولوية', 'Action plan in priority order'), T2('مراجعة مجانية واحدة خلال 14 يوم', 'One free revision within 14 days')] }];
 }
+// كارت = عنوان + شرح + صورة (ثابتة أو GIF). الصيغة القديمة "العنوان|الشرح" بتتحوّل لوحدها، وبتاخد الصورة الأصلية بترتيبها
+function ckItems(list, kind, n) {
+  return (list || []).map((a, i) => {
+    if (a && a.t) return a;
+    const cut = l => { const [x, ...y] = String((a && a[l]) || '').split('|'); return [x.trim(), y.join('|').trim()]; }, ar = cut('ar'), en = cut('en');
+    return { t: T2(ar[0], en[0]), d: T2(ar[1], en[1]), img: i < n ? `assets/gif/${kind}-${i + 1}.gif` : '' };
+  });
+}
 function seedCheck() {
   return {
     on: true, loyaltyPct: 0, loyaltyDays: 90,
@@ -33,7 +41,8 @@ function seedCheck() {
     sub: T2('فريق NEXORA بيفحص موقعك أو متجرك بعين العميل، ويسلّمك تقرير فيه المشاكل بالدليل، والإصلاح مكتوب، وتبدأ بإيه الأول.', 'The NEXORA team goes through your website or store the way a customer would, then gives you a report with the evidence for each problem, the written fix, and what to do first.'),
     delivery: T2('خلال 3 أيام عمل من تأكيد الدفع', 'Within 3 working days of payment confirmation'),
     refund: T2('تقدر تلغي وتسترد المبلغ كامل قبل ما نبدأ الفحص. ولو التقرير ناقص بنكمّله أو نرجّعلك المبلغ.', 'You can cancel for a full refund before we start. If a report is incomplete, we complete it or refund you.'),
-    areas: [
+    heroImg: '',
+    areas: ckItems([
       T2('العميل والسوق|مين بيشتري منك، وبيدوّر على إيه، وإيه اللي بيخليه يقرر.', 'Customer & market|Who buys from you, what they look for and what makes them decide.'),
       T2('المنافسين|مقارنة بمنافسين حقيقيين في العرض والسعر والتوصيل والثقة.', 'Competitors|A comparison with real competitors on offer, price, delivery and trust.'),
       T2('الموقع والمتجر|مراجعة الصفحات المهمة على الجوال والكمبيوتر: الوضوح والسرعة والعوائق.', 'Website & store|Key pages reviewed on mobile and desktop for clarity, speed and obstacles.'),
@@ -44,13 +53,13 @@ function seedCheck() {
       T2('الظهور في البحث|العناوين والأوصاف والمشاكل اللي بتقلل ظهورك في Google.', 'Search visibility|Titles, descriptions and the issues that hold you back on Google.'),
       T2('تحويل الاستفسارات|ردود ورسائل متابعة جاهزة تحوّل السؤال لطلب.', 'Turning enquiries into orders|Ready replies and follow-ups that turn a question into an order.'),
       T2('العلامة والعرض|هل عرضك مفهوم من أول ثواني، ومتّسق في كل مكان؟', 'Brand & offer|Is your offer clear in the first seconds, and consistent everywhere?'),
-    ],
-    steps: [
+    ], 'area', 10),
+    steps: ckItems([
       T2('اكتب رابط موقعك|والتحدي اللي بتواجهه. مش محتاجين أي كلمة مرور.', 'Send your website link|And your main challenge. We never need a password.'),
       T2('ادفع مرة واحدة|من رصيد محفظتك أو بطريقة الدفع المتاحة. مفيش اشتراك.', 'Pay once|With wallet credit or an available payment method. No subscription.'),
       T2('إحنا بنفحص|وانت بتتابع حالة الطلب من حسابك.', 'We run the check|You follow the order status from your account.'),
       T2('استلم التقرير|المشاكل والإصلاحات وخطة العمل، في حسابك.', 'Get your report|Findings, fixes and the action plan, in your account.'),
-    ],
+    ], 'step', 4),
     challenges: [T2('بيدخلوا الموقع وما بيشتروش', 'People visit but don’t buy'), T2('بصرف على إعلانات من غير نتيجة', 'I spend on ads without results'), T2('المنافسين سابقينّي', 'Competitors are ahead of me'), T2('مش عارف أبدأ التسويق منين', 'I don’t know where to start with marketing'), T2('عايز فحص شامل لكل حاجة', 'I want everything checked')],
     faq: [
       T2('محتاجين كلمات مرور أو دخول على حساباتي؟|لأ. بنفحص الصفحات اللي أي زائر يقدر يشوفها.', 'Do you need passwords or access to my accounts?|No. We check the pages any visitor can see.'),
@@ -65,6 +74,7 @@ function seedCheck() {
 function ckMerge(x) {
   const c = seedCheck(), p = seedPlans();
   x.check = Object.assign({}, c, x.check || {}); x.check.seller = Object.assign({}, c.seller, x.check.seller || {});
+  x.check.areas = ckItems(x.check.areas, 'area', 10); x.check.steps = ckItems(x.check.steps, 'step', 4);
   x.plans = Array.isArray(x.plans) ? x.plans.map(s => Object.assign({ inc: [], d: T2('', '') }, p.find(q => q.id === s.id) || {}, s)) : p;
   return x;
 }
@@ -81,10 +91,17 @@ SEC.check = function () {
   if (!ckOn()) return '';
   const c = H().check, ps = plansOn(), min = ps.reduce((a, p) => +p.amount < +a.amount ? p : a);
   return `<section class="band alt" id="s-check"><div class="wrap ck-home"><div>${secHead(c, 'start')}
-      <ul class="ck-mini">${D.check.areas.slice(0, 6).map((a, i) => `<li>${icon(CK_ICONS[i % 10], 18)}<span>${esc(ck2(a)[0])}</span></li>`).join('')}</ul>
+      <ul class="ck-mini">${D.check.areas.slice(0, 6).map((a, i) => `<li>${icon(CK_ICONS[i % 10], 18)}<span>${esc(tx(a.t))}</span></li>`).join('')}</ul>
       <div class="row ck-buy"><div class="ck-price"><small>${ps.length > 1 ? L('ابتداءً من', 'From') : L('دفعة واحدة', 'One payment')}</small><b>${esc(money(min.amount))}</b></div><a class="btn lg" href="#check">${esc(tx(c.btn))} ${icon('arrow', 18, 'flip')}</a></div></div>${ckArt()}</div></section>`;
 };
+// صورة الكارت. اللي مفعّل "تقليل الحركة" في جهازه بيشوف نسخة ثابتة من الصور الأصلية
+function ckPic(x, ic) {
+  const u = safeUrl(x.img); if (!u) return `<div class="ck-pic no">${icon(ic, 44)}</div>`;
+  const still = /^assets\/gif\/[\w-]+\.gif$/.test(u) ? `<source media="(prefers-reduced-motion:reduce)" srcset="${esc(u.replace(/gif$/, 'webp'))}">` : '';
+  return `<div class="ck-pic"><picture>${still}${pic(u, '')}</picture></div>`;
+}
 function ckArt() {
+  if (safeUrl(D.check.heroImg)) return `<div class="ck-himg">${pic(D.check.heroImg, '')}</div>`;
   const rows = [['ok', L('العرض واضح من أول شاشة', 'Offer is clear on the first screen')], ['bad', L('زرار الشراء مش ظاهر على الجوال', 'Buy button is hidden on mobile')], ['warn', L('سعر التوصيل بيظهر متأخر', 'Delivery cost appears too late')], ['ok', L('وسائل التواصل سهلة', 'Contact options are easy to find')]];
   return `<div class="ck-art"><div class="ck-bar"><i></i><i></i><i></i><span class="ltr">your-store.com</span></div><div class="ck-scan" aria-hidden="true"></div>
     <ul>${rows.map(([k, t]) => `<li class="${k}">${icon(k === 'ok' ? 'check' : k === 'bad' ? 'x' : 'clock', 16)}<span>${t}</span></li>`).join('')}</ul><p class="tiny muted">${L('مثال توضيحي لشكل النتائج', 'Illustrative example of findings')}</p></div>`;
@@ -141,8 +158,8 @@ function checkPage() {
     <section class="wrap ck-hero"><div><h1>${rich(tx(c.title))}</h1><p class="lead">${esc(tx(c.sub))}</p>
       <div class="row ck-buy"><button class="btn lg" onclick="ckGo()">${L('اطلب الفحص', 'Order your check')} ${icon('arrow', 18, 'flip')}</button><div class="ck-price"><small>${L('دفعة واحدة', 'One payment')}</small><b>${esc(money(p.amount))}</b></div></div>
       <p class="small muted ck-del">${icon('clock', 16)} ${esc(tx(c.delivery))}</p></div>${ckArt()}</section>
-    <section class="band alt"><div class="wrap"><div class="sh"><h2>${L('بنفحص إيه؟', 'What we check')}</h2></div><div class="ck-areas">${c.areas.map((a, i) => { const [t, d] = ck2(a); return `<article>${icon(CK_ICONS[i % 10], 22)}<div><h3>${esc(t)}</h3><p>${esc(d)}</p></div></article>`; }).join('')}</div></div></section>
-    <section class="band"><div class="wrap"><div class="sh"><h2>${L('إزاي بتتم الخدمة', 'How it works')}</h2></div><ol class="ck-steps">${c.steps.map((a, i) => { const [t, d] = ck2(a); return `<li><span class="num">${i + 1}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`; }).join('')}</ol></div></section>
+    <section class="band alt"><div class="wrap"><div class="sh"><h2>${L('بنفحص إيه؟', 'What we check')}</h2></div><div class="ck-areas">${c.areas.map((a, i) => `<article>${ckPic(a, CK_ICONS[i % 10])}<div><h3>${esc(tx(a.t))}</h3><p>${esc(tx(a.d))}</p></div></article>`).join('')}</div></div></section>
+    <section class="band"><div class="wrap"><div class="sh"><h2>${L('إزاي بتتم الخدمة', 'How it works')}</h2></div><ol class="ck-steps">${c.steps.map((a, i) => `<li>${ckPic(a, 'spark')}<span class="num">${i + 1}</span><h3>${esc(tx(a.t))}</h3><p>${esc(tx(a.d))}</p></li>`).join('')}</ol></div></section>
     <section class="band alt" id="ck-order"><div class="wrap"><div class="sh"><h2>${L('اطلب الفحص', 'Order your check')}</h2></div>${ckForm(ps, p)}</div></section>
     <section class="band"><div class="wrap narrow"><div class="sh"><h2>${L('أسئلة عن الخدمة', 'Questions about the service')}</h2></div>${c.faq.map(f => { const [q, a] = ck2(f); return `<details class="faq"><summary>${esc(q)}${icon('plus', 18)}</summary><p>${esc(a)}</p></details>`; }).join('')}</div></section></main>` + siteFooter();
 }

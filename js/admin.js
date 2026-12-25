@@ -188,15 +188,17 @@ const icoSel = (p) => `<select class="input" data-p="${p}" onchange="setTimeout(
 const card = (title, body, extra = '') => `<section class="card ac">${title ? `<div class="ac-h"><h3>${title}</h3>${extra}</div>` : ''}${body}</section>`;
 const noAccess = () => card('', `<div class="empty">${icon('lock', 28)}<div>${L('مش مسموح بالصلاحيات الحالية', 'Not allowed with your permissions')}</div></div>`);
 // خانة صورة: معاينة + رفع + لصق رابط + حذف
+const imgSize = (w, h) => { let a = w, b = h; while (b) [a, b] = [b, a % b]; return `<div class="imgf-s"><b>${L('المقاس المناسب:', 'Best size:')} <span class="ltr">${w} × ${h}</span> ${L('بكسل', 'px')}</b> <span class="ltr">(${w / a}:${h / a})</span><br>${L('GIF متحرك أو WebP أو PNG أو JPG، لحد 10 ميجا. الأحسن للـ GIF أقل من 2 ميجا عشان الصفحة تفضل سريعة.', 'Animated GIF, WebP, PNG or JPG, up to 10 MB. Keep GIFs under 2 MB so the page stays fast.')}</div>`; };
+const imgNow = im => { const e = im.closest('.imgf').querySelector('.imgf-now'); if (e && im.naturalWidth) e.textContent = L('الصورة الحالية: ', 'Current image: ') + im.naturalWidth + ' × ' + im.naturalHeight; };
 function imgField(path, label, o = {}) {
   const u = safeUrl(getP(path));
-  return `<div class="field imgf"><label>${label}${o.hint ? ` <span class="tiny muted">${o.hint}</span>` : ''}</label><div class="imgf-in"><div class="imgf-pv ${o.logo ? 'logo' : ''}">${u ? `<img src="${esc(u)}" alt="" onerror="this.classList.add('broken')">` : icon('img', 26)}</div>
-    <div class="imgf-c"><div class="row"><button type="button" class="btn sm" onclick="imgUpload('${path}',${o.w || 1600},${o.h || 1200})">${icon('img', 16)} ${L('رفع صورة', 'Upload')}</button>${u ? `<button type="button" class="btn sm ghost bad" onclick="setP('${path}','');save();render()">${L('حذف', 'Remove')}</button>` : ''}</div>
-    <input class="input ltr sm" data-p="${path}" value="${qv(String(getP(path) || '').startsWith('data:') ? '' : getP(path))}" placeholder="${L('أو الصق رابط صورة https://', 'or paste an image link https://')}" onchange="setTimeout(render,0)"></div></div></div>`;
+  return `<div class="field imgf"><label>${label}${o.hint ? ` <span class="tiny muted">${o.hint}</span>` : ''}</label><div class="imgf-in"><div class="imgf-pv ${o.logo ? 'logo' : ''}">${u ? `<img src="${esc(u)}" alt="" onload="imgNow(this)" onerror="this.classList.add('broken')">` : icon('img', 26)}</div>
+    <div class="imgf-c">${imgSize(o.w || 1600, o.h || 1200)}<div class="row"><button type="button" class="btn sm" onclick="imgUpload('${path}',${o.w || 1600},${o.h || 1200})">${icon('img', 16)} ${L('رفع صورة', 'Upload')}</button>${u ? `<button type="button" class="btn sm ghost bad" onclick="setP('${path}','');save();render()">${L('حذف', 'Remove')}</button>` : ''}</div>
+    <input class="input ltr sm" data-p="${path}" value="${qv(String(getP(path) || '').startsWith('data:') ? '' : getP(path))}" placeholder="${L('أو الصق رابط صورة https://', 'or paste an image link https://')}" onchange="setTimeout(render,0)"><small class="imgf-now muted"></small></div></div></div>`;
 }
 function imgUpload(path, w, h) {
-  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/png,image/jpeg,image/webp';
-  i.onchange = async () => { const f = i.files[0]; if (!f) return; if (f.size > 10e6) return toast(L('الصورة كبيرة جداً (أقصى 10MB)', 'Image too large (max 10MB)'), 'bad'); toast(L('جاري رفع الصورة…', 'Uploading…')); try { const u = await uploadMedia(f, w, h); setP(path, u); save(); render(); toast(L('اترفعت ✓ – اضغط حفظ التغييرات', 'Uploaded ✓ – press Save changes'), 'ok'); } catch (e) { console.error(e); toast(L('مقدرناش نرفع الصورة', 'Upload failed'), 'bad'); } };
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/png,image/jpeg,image/webp,image/gif';
+  i.onchange = async () => { const f = i.files[0]; if (!f) return; if (f.size > 10e6) return toast(L('الصورة كبيرة جداً (أقصى 10MB)', 'Image too large (max 10MB)'), 'bad'); toast(L('جاري رفع الصورة…', 'Uploading…')); try { const u = await uploadMedia(f, w, h); setP(path, u); save(); render(); toast(L('اترفعت ✓ – اضغط حفظ التغييرات', 'Uploaded ✓ – press Save changes'), 'ok'); } catch (e) { console.error(e); toast(uploadErr(e), 'bad'); } };
   i.click();
 }
 
@@ -356,6 +358,7 @@ function courseEdit(id) {
   const ln = l => `<textarea class="input" id="ce_learn_${l}" rows="4" dir="${l === 'ar' ? 'rtl' : 'ltr'}">${qv(CE.learn.map(x => x[l]).join('\n'))}</textarea>`;
   modal(ex ? L('تعديل دورة', 'Edit course') : L('دورة جديدة', 'New course'), `<div class="ce-g"><div><div id="ce_cv">${courseCover(CE, true)}</div>
       <div class="row"><button class="btn sm" onclick="ceUpload()">${icon('img', 16)} ${L('رفع صورة', 'Upload image')}</button><button class="btn sm ghost" onclick="CE.img='';$('#ce_img').value='';ceRe()">${L('شيل الصورة', 'Remove image')}</button></div>
+      ${imgSize(1280, 720)}
       <div class="field" style="margin-top:10px"><label for="ce_img">${L('أو رابط صورة', 'Or image link')}</label><input class="input ltr sm" id="ce_img" value="${qv(String(CE.img).startsWith('data:') ? '' : CE.img)}" placeholder="https://" onchange="CE.img=safeUrl(this.value)?this.value:'';ceRe()"></div>
       <p class="tiny muted">${L('مقاس مقترح 1280×720. من غير صورة بيظهر غلاف تلقائي بالأيقونة واللون.', 'Suggested 1280×720. Without an image an automatic cover is shown.')}</p>
       <div class="fg2"><div class="field"><label for="ce_ic">${L('الأيقونة', 'Icon')}</label><select class="input" id="ce_ic" onchange="CE.ic=this.value;ceRe()">${SERVICE_ICONS.concat(['book', 'data', 'trend']).map(n => `<option ${CE.ic === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
@@ -369,8 +372,8 @@ function courseEdit(id) {
 }
 function ceRe() { const el = $('#ce_cv'); if (el) el.innerHTML = courseCover(CE, true); }
 function ceUpload() {
-  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/png,image/jpeg,image/webp';
-  i.onchange = async () => { const f = i.files[0]; if (!f) return; toast(L('جاري رفع الصورة…', 'Uploading…')); try { CE.img = await uploadMedia(f, 1280, 720); $('#ce_img').value = CE.img.startsWith('data:') ? '' : CE.img; ceRe(); } catch (e) { toast(L('مقدرناش نرفع الصورة', 'Upload failed'), 'bad'); } };
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/png,image/jpeg,image/webp,image/gif';
+  i.onchange = async () => { const f = i.files[0]; if (!f) return; toast(L('جاري رفع الصورة…', 'Uploading…')); try { CE.img = await uploadMedia(f, 1280, 720); $('#ce_img').value = CE.img.startsWith('data:') ? '' : CE.img; ceRe(); } catch (e) { toast(uploadErr(e), 'bad'); } };
   i.click();
 }
 function courseSave(isEdit) {
