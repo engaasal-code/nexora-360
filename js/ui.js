@@ -67,7 +67,7 @@ const SOCIALS = [['facebook', 'Facebook'], ['instagram', 'Instagram'], ['x', 'X'
              #check       خدمة فحص المواقع، و #account حساب العميل (شوف js/check.js)
              #page-about  صفحة تعريفية (about / privacy / terms) */
 const APP = { route: 'home', param: '', view: 'overview', menu: false, admin: null };
-const PREF_KEY = 'nexora_prefs_v2';  // v2: الكل يبدأ بالإنجليزي
+const PREF_KEY = 'nexora_prefs_v3';  // v3: الكل يبدأ بالإنجليزي والوضع الليلي، وبعدها اختيار الزائر بيتحفظ
 function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify({ lang: LANG })); } catch (e) {} }
 function loadPrefs() { try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); if (p.lang === 'en' || p.lang === 'ar') LANG = p.lang; } catch (e) {} }
 function onHash() {
@@ -94,7 +94,7 @@ function goSec(id) { APP.menu = false; const m = $('.nav'); if (m) m.classList.r
 function setLang(l) { LANG = l; savePrefs(); render(); }
 const isDark = () => document.documentElement.dataset.theme === 'dark';
 function applyTheme(t) { document.documentElement.dataset.theme = t; const m = $('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#0A101C' : '#F5F7FC'; }
-function toggleTheme() { const t = isDark() ? 'light' : 'dark'; try { localStorage.setItem('nexora_theme', t); } catch (e) {} applyTheme(t); $$('.theme-btn').forEach(b => b.innerHTML = icon(isDark() ? 'sun' : 'moon')); }
+function toggleTheme() { const t = isDark() ? 'light' : 'dark'; try { localStorage.setItem('nexora_theme_v2', t); } catch (e) {} applyTheme(t); $$('.theme-btn').forEach(b => b.innerHTML = icon(isDark() ? 'sun' : 'moon')); }
 const themeBtn = () => `<button class="iconbtn theme-btn" onclick="toggleTheme()" aria-label="${L('تبديل الوضع الليلي', 'Toggle dark mode')}" title="${L('الوضع الليلي / النهاري', 'Dark / light mode')}">${icon(isDark() ? 'sun' : 'moon')}</button>`;
 const langBtn = () => `<button class="iconbtn lang" onclick="setLang('${LANG === 'ar' ? 'en' : 'ar'}')" aria-label="${L('English', 'العربية')}">${LANG === 'ar' ? 'EN' : 'ع'}</button>`;
 const brandHTML = (onclick = "goHome()") => `<a class="brand" href="javascript:void 0" onclick="${onclick}" aria-label="NEXORA 360"><img src="${LOGO_MARK}" alt="" width="44" height="40"><span class="bt"><b>NEXORA <i>360</i></b><small>Marketing • Media • AI</small></span></a>`;
